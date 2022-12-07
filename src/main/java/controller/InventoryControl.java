@@ -705,7 +705,7 @@ public class InventoryControl implements SQLStatements{
 					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql ";
 				
 					
-					String[] execute= {"cmd.exe","/c",dumpPath," -h ",connect.getDBHOST()," --user="+connect.getUSER(), " --password=",connect.getPASS() ,connect.getDBNAME(), " < " +//" -e" + "source " +
+					String[] execute= {"cmd.exe","/c",dumpPath," --user="+connect.getUSER(), " --password=",connect.getPASS() ,connect.getDBNAME(), " < " +//" -e" + "source " +
 					new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql"};
 					
 					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
