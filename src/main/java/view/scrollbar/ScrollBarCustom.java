@@ -1,0 +1,16 @@
+package view.scrollbar;
+
+import java.awt.Color;
+import java.awt.Dimension;
+import javax.swing.JScrollBar;
+
+public class ScrollBarCustom extends JScrollBar {
+
+    public ScrollBarCustom() {
+        setUI(new ModernScrollBarUI());
+        setPreferredSize(new Dimension(5, 5));
+        setForeground(new Color(0,80,181));
+        setUnitIncrement(20);
+        setOpaque(false);
+    }
+}
