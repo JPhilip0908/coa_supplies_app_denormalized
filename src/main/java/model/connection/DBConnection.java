@@ -11,18 +11,18 @@ public class DBConnection {
 	private final String DBHOST="localhost";
 	private final String DBPORT="3307";
 	private Connection sqlConn;
-	int rscreatedb;
+	
 	
 	public void connectDB() {
 		try {
 			
-			rscreatedb=-1;
+			int rsdb=-1;
 			
 			Class.forName("com.mysql.cj.jdbc.Driver");
 			sqlConn=DriverManager.getConnection("jdbc:mysql://" + DBHOST +":" + DBPORT + "/"  ,USER,PASS);
-			Statement stmtcreatedb = sqlConn.createStatement();
-			rscreatedb = stmtcreatedb.executeUpdate("CREATE DATABASE IF NOT EXISTS "+DBNAME);
-				if(rscreatedb == 1){
+			Statement statement = sqlConn.createStatement();
+			rsdb = statement.executeUpdate("CREATE DATABASE IF NOT EXISTS "+DBNAME);
+				if(rsdb == 1){
 				System.out.println("Database created successfully");
 				}
 				else{
@@ -44,11 +44,7 @@ public class DBConnection {
 		}
 	}
 	
- public void createDatabase(int rscreatedb) throws SQLException{
-			
-		
-	
-	}
+
 	
 	public Connection getSQLConn() {
 		return sqlConn;

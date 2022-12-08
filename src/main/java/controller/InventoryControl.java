@@ -5,9 +5,6 @@ import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -15,18 +12,12 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.Reader;
-import java.lang.ProcessBuilder.Redirect;
-import java.net.URL;
 import java.sql.*;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-
 import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
@@ -34,8 +25,6 @@ import javax.swing.border.MatteBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileFilter;
 
-import iorenderer.StreamRender;
-import model.Item;
 import model.QuarterlyReport;
 import model.Supply;
 import model.Transaction;
@@ -59,7 +48,6 @@ import net.sf.jasperreports.engine.design.JasperDesign;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
 import net.sf.jasperreports.view.JasperViewer;
 import view.InventoryForm;
-import view.dialogs.BackupRestoreDialog;
 import view.dialogs.InventoryInputDialog;
 import view.dialogs.TransactionDialog;
 
@@ -81,10 +69,9 @@ public class InventoryControl implements SQLStatements{
 	private InputControl inputController;
 	private String action;
 	private JFileChooser fileChooser;
-	private File file;
-	private String path,zipPath,savePath;
-	private BackupRestoreDialog dlgBackupRestore;
 	private Thread thread;
+	private String path,savePath;
+	File file;
 	
 	public InventoryControl(Supply supply, InventoryForm frmInventory) {
 		connect=new DBConnection();
@@ -95,7 +82,6 @@ public class InventoryControl implements SQLStatements{
 		
 		this.supply=supply;
 		this.frmInventory=frmInventory;
-		this.dlgBackupRestore =new BackupRestoreDialog(frmInventory);
 		
 		
 		
@@ -230,9 +216,8 @@ public class InventoryControl implements SQLStatements{
 				savePath=file.getParent();
 				savePath=toNameFile(savePath);
 				
+				backupDatabase(savePath);
 				
-				dlgBackupRestore.getLblProcess().setText("Backing up.......");
-				dlgBackupRestore.setVisible(true);
 			}
 			
 		});
@@ -257,7 +242,7 @@ public class InventoryControl implements SQLStatements{
 			});
 			
 			int click=fileChooser.showOpenDialog(frmInventory);
-			file=fileChooser.getSelectedFile();
+			 file=fileChooser.getSelectedFile();
 			
 			if(click==JFileChooser.APPROVE_OPTION) {
 				
@@ -266,8 +251,7 @@ public class InventoryControl implements SQLStatements{
 				if(JOptionPane.showConfirmDialog(frmInventory, "Are you sure to restore?", 
 				"Restore",JOptionPane.YES_NO_OPTION ,JOptionPane.QUESTION_MESSAGE)==JOptionPane.YES_OPTION) {
 					
-					dlgBackupRestore.getLblProcess().setText("Restoring.......");
-					dlgBackupRestore.setVisible(true);
+					restoreDatabase(path);
 					
 				}
 				
@@ -279,21 +263,6 @@ public class InventoryControl implements SQLStatements{
 			}
 		});
 		
-		dlgBackupRestore.addWindowListener(new WindowAdapter() {
-			
-			public void windowClosing(WindowEvent e) {
-				//dlgBackupRestore.dispose();
-			}
-			
-			public void windowOpened(WindowEvent e) {
-				if (dlgBackupRestore.getLblProcess().getText().equals("Backing up.......")) {
-					BackupDatabase(dlgBackupRestore,savePath);
-				}else if(dlgBackupRestore.getLblProcess().getText().equals("Restoring.......")) {
-					restoreDatabase(dlgBackupRestore,path);
-				}
-			}
-			
-		});
 	}
 	
 	//display data to table
@@ -630,17 +599,17 @@ public class InventoryControl implements SQLStatements{
 	
 	}
 	
-	private void BackupDatabase(BackupRestoreDialog dlgBackupRestore, String savePath) {
-		
-		thread=new Thread(new Runnable() {
+	private void backupDatabase(String savePath) {
+		 
+		 thread=new Thread(new Runnable() {
 
 			@Override
 			public void run() {
 				try {
 				//	path=file.getAbsolutePath();
 					
-					File file=new File("");
-					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysqldump";
+					
+					final String dumpPath=new File("").getAbsolutePath() +"\\src\\main\\resources\\bin\\mysqldump";
 					//String dumpPath="C:\\Users\\philip\\eclipse-workspace\\COA-main.zip_expanded\\COA-main\\src\\main\\resources\\bin\\mysqldump";
 					
 					String execute= dumpPath  + " -h " + connect.getDBHOST() + " --port " +
@@ -649,30 +618,28 @@ public class InventoryControl implements SQLStatements{
 					
 					Process process=Runtime.getRuntime().exec(execute);
 					
-					int i=process.waitFor();
+					int processComplete=process.waitFor();
 					
-					if(i==0) {
-						dlgBackupRestore.getLblProcess().setText("Backup Complete!");
+					if(processComplete==0) {
+						System.out.println("Backup Complete!");
+						JOptionPane.showMessageDialog(frmInventory, "Backup Complete!","Backup",JOptionPane.INFORMATION_MESSAGE);
 						toZip(new File("db.sql"),savePath);
-						dlgBackupRestore.dispose();
+						
 						
 					}
 					else {
-						JOptionPane.showMessageDialog(dlgBackupRestore, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
-						dlgBackupRestore.dispose();
+						JOptionPane.showMessageDialog(frmInventory, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
+						;
 					}
 				}catch(IOException | InterruptedException e) {
-					JOptionPane.showMessageDialog(dlgBackupRestore, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
-					dlgBackupRestore.dispose();
+					JOptionPane.showMessageDialog(frmInventory, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
+					
 					e.printStackTrace();
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
 				
 			}
-			
-			
-			
 			
 		});
 		
@@ -697,8 +664,9 @@ public class InventoryControl implements SQLStatements{
 		zip.addFile(filetoZip,zipParam);
 	}
 	
-	private void restoreDatabase(BackupRestoreDialog dlgBackupRestore,String zipPath) {
-		thread=new Thread(new Runnable() {
+	private void restoreDatabase(String zipPath) {
+		
+		 thread=new Thread(new Runnable() {
 
 			@Override
 			public void run() {
@@ -707,10 +675,10 @@ public class InventoryControl implements SQLStatements{
 				try {
 					toUnzip(zipPath,new File("").getAbsolutePath() +"\\src\\main\\resources\\db");
 					
-					File file=new File("");
-					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql ";
-					String cmdPath="C:\\Windows\\system32\\cmd.exe ";
-					String source=file.getAbsolutePath() +"\\src\\main\\resources\\db\\db.sql";
+					file=new File("");
+					final String mysqlPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql";
+					final String cmdPath="C:\\Windows\\system32\\cmd.exe ";
+					final String source=file.getAbsolutePath() +"\\src\\main\\resources\\db\\db.sql";
 					
 //					String[] execute= {cmdPath,"/c",dumpPath ,"--host=",connect.getDBHOST(),"--protocol=" +"tcp","--port=",connect.getDBPORT(), " --user="+connect.getUSER() , " --password=",connect.getPASS()," --database="+connect.getDBNAME()," < " ,
 //					source};
@@ -718,30 +686,11 @@ public class InventoryControl implements SQLStatements{
 					//credits to https://mariadb.com/kb/en/configuring-mariadb-for-remote-client-access/ 
 					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
 					
-					String execute= cmdPath+"/c"+dumpPath +" --host="+connect.getDBHOST()+" --protocol=" +"tcp"+" --port="+
+					String execute= cmdPath+"/c"+mysqlPath +" --host="+connect.getDBHOST()+" --protocol=" +"tcp"+" --port="+
 					connect.getDBPORT()+ " --user="+connect.getUSER() + " --password="+connect.getPASS()+" --database="+connect.getDBNAME()+" < " +source;
 					
-					
-//					ProcessBuilder processBuilder=new ProcessBuilder(execute);
-//					
-//					Process process=processBuilder.start();
-//					StreamRender outputstdout=new StreamRender(process.getInputStream(),StreamRender.STDOUT);
-//					outputstdout.start();
-//					StreamRender outputstderr=new StreamRender(process.getErrorStream(),StreamRender.STDERR);
-//					outputstderr.start();
-//			
-//					
-//					process.waitFor();
-//					if(process.exitValue()==0) {
-//						dlgBackupRestore.getLblProcess().setText("Restore Complete!");
-//						dlgBackupRestore.dispose();
-//					
-//				}
-//				else {
-//						JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
-//						dlgBackupRestore.dispose();
-//						
-//					}
+					System.out.println(execute);
+										
 					
 									
 					Process runtimeProcess = Runtime.getRuntime().exec(execute);
@@ -755,21 +704,23 @@ public class InventoryControl implements SQLStatements{
 					
 					int processComplete = runtimeProcess.waitFor();
 					if (processComplete == 0) {
-						dlgBackupRestore.getLblProcess().setText("Restore Complete!");
-						dlgBackupRestore.dispose();
+						System.out.println("Restore Complete!");
+						JOptionPane.showMessageDialog(frmInventory, "Restore Complete!","Restore",JOptionPane.INFORMATION_MESSAGE);
 						displayTable();
+						
 						
 					}
 					else {
 					InputStream stdmsg = runtimeProcess.getErrorStream();
 					InputStreamReader isrm = new InputStreamReader(stdmsg);
 					BufferedReader brm = new BufferedReader(isrm);
-					JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
-					dlgBackupRestore.dispose();
+					JOptionPane.showMessageDialog(frmInventory, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
+					
 					String msgex = null;
 					System.out.println("----ERROR----");
 					while ( (msgex = brm.readLine()) != null)
 					System.out.println(msgex);
+					JOptionPane.showMessageDialog(frmInventory, msgex, "", JOptionPane.ERROR_MESSAGE);
 					System.out.println("----ERROR----");
 					
 					}
@@ -782,10 +733,10 @@ public class InventoryControl implements SQLStatements{
 					
 				
 				}catch(IOException | InterruptedException e) {
-					JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(frmInventory, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
 					
 					e.printStackTrace();
-					dlgBackupRestore.dispose();
+					
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
@@ -807,5 +758,6 @@ public class InventoryControl implements SQLStatements{
 	        }
 		// zip.extractAll(output);
 	}
+	
 	
 }
