@@ -89,13 +89,17 @@ public class InventoryControl implements SQLStatements{
 	public InventoryControl(Supply supply, InventoryForm frmInventory) {
 		connect=new DBConnection();
 		connect.connectDB();
+		
 		sqlConn=connect.getSQLConn();
+		
 		
 		this.supply=supply;
 		this.frmInventory=frmInventory;
 		this.dlgBackupRestore =new BackupRestoreDialog(frmInventory);
-		displayTable();
 		
+		
+		
+			displayTable();
 		
 		
 		frmInventory.getBtnNewItem().addActionListener((ActionEvent e)->{
@@ -296,6 +300,7 @@ public class InventoryControl implements SQLStatements{
 	private void displayTable() {
 		try {
 			pst=sqlConn.prepareStatement(CON_TBLSUPPLIES);
+			
 			rs=pst.executeQuery();
 			frmInventory.getTableModel().setRowCount(0);
 			while(rs.next()) {
@@ -304,8 +309,8 @@ public class InventoryControl implements SQLStatements{
 				
 				
 			}
-		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+		}catch(SQLException | NullPointerException e) {
+			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);	
 		}
 	}
 	
@@ -700,18 +705,19 @@ public class InventoryControl implements SQLStatements{
 			
 				try {
 					toUnzip(zipPath,new File("").getAbsolutePath() +"\\src\\main\\resources\\db");
-					System.out.println();
-					File file=new File("");
-					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql ";
-				
 					
-					String[] execute= {"cmd.exe","/c",dumpPath," --user="+connect.getUSER(), " --password=",connect.getPASS() ,connect.getDBNAME(), " < " +//" -e" + "source " +
-					new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql"};
+					File file=new File("");
+					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql";
+					
+					
+//					String[] execute= {dumpPath," -h ",connect.getDBHOST(), "--user="+connect.getUSER() ," -P ",connect.getDBPORT(), " --password=",connect.getPASS() , " < " ,
+//					new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql"};
+					
 					
 					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
-//				String execute= "D:\\xampp\\mysql\\bin\\mysql " + "--user= " +connect.getUSER() + " --password= " + connect.getPASS() + " " +connect.getDBNAME()+ " < " + 
-//						new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql";
-//					
+				String execute= "D:\\xampp\\mysql\\bin\\mysql " + "--user= " +connect.getUSER() + " --password= " + connect.getPASS() + " " +connect.getDBNAME()+ " < " + 
+						new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql";
+				
 					ProcessBuilder processBuilder=new ProcessBuilder(execute);
 					
 					Process process=processBuilder.start();
@@ -719,6 +725,7 @@ public class InventoryControl implements SQLStatements{
 					outputstdout.start();
 					StreamRender outputstderr=new StreamRender(process.getErrorStream(),StreamRender.STDERR);
 					outputstderr.start();
+			
 					
 					process.waitFor();
 					if(process.exitValue()==0) {
@@ -753,4 +760,5 @@ public class InventoryControl implements SQLStatements{
 		 ZipFile zip=new ZipFile(zipPath);
 		 zip.extractAll(output);
 	}
+	
 }
