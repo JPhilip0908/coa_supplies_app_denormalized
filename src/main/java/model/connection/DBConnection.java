@@ -5,7 +5,7 @@ import javax.swing.JOptionPane;
 public class DBConnection {
 	
 	private  final String USER="root";
-	private  final String PASS="root";
+	private  final String PASS="";
 	//private  final String dbConn="jdbc:mysql://localhost:3307/dbcoa";
 	private final String DBNAME="dbcoa";
 	private final String DBHOST="localhost";

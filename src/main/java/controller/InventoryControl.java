@@ -282,7 +282,7 @@ public class InventoryControl implements SQLStatements{
 		dlgBackupRestore.addWindowListener(new WindowAdapter() {
 			
 			public void windowClosing(WindowEvent e) {
-				dlgBackupRestore.dispose();
+				//dlgBackupRestore.dispose();
 			}
 			
 			public void windowOpened(WindowEvent e) {
@@ -703,45 +703,89 @@ public class InventoryControl implements SQLStatements{
 			@Override
 			public void run() {
 			
+				
 				try {
 					toUnzip(zipPath,new File("").getAbsolutePath() +"\\src\\main\\resources\\db");
 					
 					File file=new File("");
-					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql";
+					String dumpPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql ";
+					String cmdPath="C:\\Windows\\system32\\cmd.exe ";
+					String source=file.getAbsolutePath() +"\\src\\main\\resources\\db\\db.sql";
 					
-					
-//					String[] execute= {dumpPath," -h ",connect.getDBHOST(), "--user="+connect.getUSER() ," -P ",connect.getDBPORT(), " --password=",connect.getPASS() , " < " ,
-//					new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql"};
-					
-					
-					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
-				String execute= "D:\\xampp\\mysql\\bin\\mysql " + "--user= " +connect.getUSER() + " --password= " + connect.getPASS() + " " +connect.getDBNAME()+ " < " + 
-						new File("").getAbsolutePath() + "\\src\\main\\resources\\db\\db.sql";
-				
-					ProcessBuilder processBuilder=new ProcessBuilder(execute);
-					
-					Process process=processBuilder.start();
-					StreamRender outputstdout=new StreamRender(process.getInputStream(),StreamRender.STDOUT);
-					outputstdout.start();
-					StreamRender outputstderr=new StreamRender(process.getErrorStream(),StreamRender.STDERR);
-					outputstderr.start();
+//					String[] execute= {cmdPath,"/c",dumpPath ,"--host=",connect.getDBHOST(),"--protocol=" +"tcp","--port=",connect.getDBPORT(), " --user="+connect.getUSER() , " --password=",connect.getPASS()," --database="+connect.getDBNAME()," < " ,
+//					source};
 			
+					//credits to https://mariadb.com/kb/en/configuring-mariadb-for-remote-client-access/ 
+					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
 					
-					process.waitFor();
-					if(process.exitValue()==0) {
+					String execute= cmdPath+"/c"+dumpPath +" --host="+connect.getDBHOST()+" --protocol=" +"tcp"+" --port="+
+					connect.getDBPORT()+ " --user="+connect.getUSER() + " --password="+connect.getPASS()+" --database="+connect.getDBNAME()+" < " +source;
+					
+					
+//					ProcessBuilder processBuilder=new ProcessBuilder(execute);
+//					
+//					Process process=processBuilder.start();
+//					StreamRender outputstdout=new StreamRender(process.getInputStream(),StreamRender.STDOUT);
+//					outputstdout.start();
+//					StreamRender outputstderr=new StreamRender(process.getErrorStream(),StreamRender.STDERR);
+//					outputstderr.start();
+//			
+//					
+//					process.waitFor();
+//					if(process.exitValue()==0) {
+//						dlgBackupRestore.getLblProcess().setText("Restore Complete!");
+//						dlgBackupRestore.dispose();
+//					
+//				}
+//				else {
+//						JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
+//						dlgBackupRestore.dispose();
+//						
+//					}
+					
+									
+					Process runtimeProcess = Runtime.getRuntime().exec(execute);
+					InputStream stderr = runtimeProcess.getInputStream();
+					InputStreamReader isr = new InputStreamReader(stderr);
+					BufferedReader br = new BufferedReader(isr);
+					String msg = null;
+					while ( (msg = br.readLine()) != null)
+					System.out.println(msg);
+					
+					
+					int processComplete = runtimeProcess.waitFor();
+					if (processComplete == 0) {
 						dlgBackupRestore.getLblProcess().setText("Restore Complete!");
 						dlgBackupRestore.dispose();
-					
-				}
-				else {
-						JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
-						dlgBackupRestore.dispose();
+						displayTable();
 						
 					}
-				}catch(IOException | InterruptedException e) {
+					else {
+					InputStream stdmsg = runtimeProcess.getErrorStream();
+					InputStreamReader isrm = new InputStreamReader(stdmsg);
+					BufferedReader brm = new BufferedReader(isrm);
 					JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
 					dlgBackupRestore.dispose();
+					String msgex = null;
+					System.out.println("----ERROR----");
+					while ( (msgex = brm.readLine()) != null)
+					System.out.println(msgex);
+					System.out.println("----ERROR----");
+					
+					}
+					
+					
+
+					
+					
+						
+					
+				
+				}catch(IOException | InterruptedException e) {
+					JOptionPane.showMessageDialog(dlgBackupRestore, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
+					
 					e.printStackTrace();
+					dlgBackupRestore.dispose();
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
@@ -758,7 +802,10 @@ public class InventoryControl implements SQLStatements{
 	}
 	private void toUnzip(String zipPath, String output) throws ZipException {
 		 ZipFile zip=new ZipFile(zipPath);
-		 zip.extractAll(output);
+		 if (!zip.isEncrypted()) {
+			 zip.extractAll(output);
+	        }
+		// zip.extractAll(output);
 	}
 	
 }
