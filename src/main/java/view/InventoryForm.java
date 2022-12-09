@@ -12,6 +12,7 @@ import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
 import view.components.TablePanel;
+import view.functions.DragListener;
 
 public class InventoryForm extends JDialog implements GUIMethod {
 	
@@ -25,7 +26,7 @@ public class InventoryForm extends JDialog implements GUIMethod {
 	private JPopupMenu popUp,popBackup;
 	private JMenuItem printReport, printLog,backup,restore;
 	private CustomButton btnBackup;
-	
+	private DragListener drag;
 	
 	public InventoryForm() {
 		init();
@@ -34,6 +35,9 @@ public class InventoryForm extends JDialog implements GUIMethod {
 
 	
 	public void init() {
+		drag=new DragListener();
+		addMouseListener(drag);
+		addMouseMotionListener(drag);
 		setUndecorated(true);
 		setSize(850,500);
 		setLocationRelativeTo(null);

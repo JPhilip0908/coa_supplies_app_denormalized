@@ -13,6 +13,7 @@ import view.components.FormHeader;
 
 import view.components.SuppliesTablePanel;
 import view.datechooser.DateChooser;
+import view.functions.DragListener;
 
 
 public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
@@ -31,7 +32,7 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 	private SuppliesTablePanel tablePanel;
 	private JTextField txtDate,txtEntity;
 	private DateChooser dateChooser;
-	
+	private DragListener drag;
 	private JTextField txtTransID;
 	private CustomButton btnDate;
 	
@@ -47,6 +48,9 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 
 	@Override
 	public void init() {
+		drag=new DragListener();
+		addMouseListener(drag);
+		addMouseMotionListener(drag);
 		setModal(true);
 		setUndecorated(true);
 		setSize(700,500);

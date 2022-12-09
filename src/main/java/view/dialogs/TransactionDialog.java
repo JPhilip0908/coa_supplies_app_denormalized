@@ -22,6 +22,7 @@ import view.components.SelectAllHeader;
 import view.components.TablePanel;
 import view.components.TransactionTablePanel;
 import view.customtablemodel.CustomTableModel;
+import view.functions.DragListener;
 import view.functions.HintTextField;
 import view.scrollbar.ScrollBarCustom;
 
@@ -41,7 +42,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 	//private JTextField txtSearch;
 	private JScrollPane scrollPane;
 	private JTable table;
-	
+	private DragListener drag;
 	
 
 	public TransactionDialog( InventoryForm frmInventory) {
@@ -57,6 +58,9 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 	
 	@Override
 	public void init() {
+		drag=new DragListener();
+		addMouseListener(drag);
+		addMouseMotionListener(drag);
 		setModal(true);
 		setUndecorated(true);
 		setSize(765,500);

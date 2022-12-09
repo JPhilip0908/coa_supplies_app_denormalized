@@ -12,6 +12,7 @@ import view.InventoryForm;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
 import view.functions.DigitOnlyFormat;
+import view.functions.DragListener;
 
 import java.awt.*;
 import javax.swing.border.EmptyBorder;
@@ -29,7 +30,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 	private InventoryForm frmInventory;
 	private DefaultTableModel tableModel;
 	private String action;
-	
+	private DragListener drag;
 	
 	public InventoryInputDialog(InventoryForm frmInventory) {
 		this.frmInventory=frmInventory;
@@ -43,6 +44,9 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 
 	@Override
 	public void init() {
+		drag=new DragListener();
+		addMouseListener(drag);
+		addMouseMotionListener(drag);
 		setModal(true);
 		setSize(340,450);
 		setUndecorated(true);
