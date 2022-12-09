@@ -88,28 +88,28 @@
 	<columnHeader>
 		<band height="166" splitType="Stretch">
 			<textField pattern="MMMM d, yyyy">
-				<reportElement x="396" y="83" width="300" height="30" uuid="7b7dfdbe-173c-439b-a47c-d98d229afcd4"/>
+				<reportElement x="410" y="92" width="166" height="30" uuid="7b7dfdbe-173c-439b-a47c-d98d229afcd4"/>
 				<textElement textAlignment="Left">
-					<font fontName="Arial" size="24"/>
+					<font fontName="Arial" size="18"/>
 				</textElement>
 				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement x="209" y="82" width="300" height="30" uuid="446d5f48-de47-41a6-bc41-c8104902deeb"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="Arial" size="24"/>
+				<reportElement x="360" y="87" width="48" height="30" uuid="446d5f48-de47-41a6-bc41-c8104902deeb"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="Arial" size="18"/>
 				</textElement>
 				<text><![CDATA[as of]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="309" y="40" width="300" height="50" uuid="5f90f9ee-eeda-4005-b812-cdf557c46b45"/>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
+				<reportElement x="351" y="40" width="166" height="50" uuid="5f90f9ee-eeda-4005-b812-cdf557c46b45"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
 					<font fontName="Arial" size="24"/>
 				</textElement>
 				<text><![CDATA[Inventory Logs]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="413" y="13" width="80" height="20" uuid="d7fa9f97-960a-4628-8b7e-b02fe20ef765"/>
+				<reportElement x="424" y="13" width="80" height="20" uuid="d7fa9f97-960a-4628-8b7e-b02fe20ef765"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="12"/>
 				</textElement>
@@ -117,7 +117,7 @@
 ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement x="393" y="0" width="120" height="20" uuid="6e62f195-56be-4ab6-b381-aa250b062837"/>
+				<reportElement x="404" y="0" width="120" height="20" uuid="6e62f195-56be-4ab6-b381-aa250b062837"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle">
 					<font fontName="Arial" size="12"/>
 				</textElement>
@@ -264,6 +264,13 @@
 					</jr:table>
 				</componentElement>
 			</frame>
+			<textField pattern="yyyy">
+				<reportElement x="517" y="51" width="208" height="30" uuid="8a17220f-8e5a-40d3-99a9-e7deecbcefff"/>
+				<textElement textAlignment="Left">
+					<font fontName="Arial" size="24"/>
+				</textElement>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
 		</band>
 	</columnHeader>
 	<detail>

@@ -84,7 +84,7 @@ public class InventoryControl implements SQLStatements{
 		this.frmInventory=frmInventory;
 		
 		
-		
+			clearTransaction();
 			displayTable();
 		
 		
@@ -403,8 +403,7 @@ public class InventoryControl implements SQLStatements{
 		}
 			
 		} catch (SQLException|FileNotFoundException |JRException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
 		}
 		
 	}
@@ -521,13 +520,11 @@ public class InventoryControl implements SQLStatements{
 		
 		try {
 			generateInventoryReport(quarterlyReports);
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (JRException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		} catch (FileNotFoundException | JRException e) {
+				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			
+		
+		} 
 		
 	}
 	@SuppressWarnings("rawtypes")
@@ -571,7 +568,7 @@ public class InventoryControl implements SQLStatements{
 				}
 			
 			}catch(SQLException e) {
-				e.printStackTrace();
+				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
 			}
 		return transactions;
 			
@@ -591,9 +588,8 @@ public class InventoryControl implements SQLStatements{
 					}
 			
 			
-		}catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		}catch(SQLException e) {
+			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
 		}
 		return supplies;
 	
@@ -632,9 +628,9 @@ public class InventoryControl implements SQLStatements{
 						;
 					}
 				}catch(IOException | InterruptedException e) {
-					JOptionPane.showMessageDialog(frmInventory, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
 					
-					e.printStackTrace();
+					
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
@@ -733,9 +729,9 @@ public class InventoryControl implements SQLStatements{
 					
 				
 				}catch(IOException | InterruptedException e) {
-					JOptionPane.showMessageDialog(frmInventory, "Restore Error!", "", JOptionPane.ERROR_MESSAGE);
+					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
 					
-					e.printStackTrace();
+					
 					
 				}
 				File fileDB=new File("db.sql");
@@ -759,5 +755,21 @@ public class InventoryControl implements SQLStatements{
 		// zip.extractAll(output);
 	}
 	
-	
+	 private void clearTransaction() {
+		 int year=LocalDate.now().getYear();
+		 try {
+			 pst=sqlConn.prepareStatement(CON_TBLTRANSACTION);
+			 rs=pst.executeQuery();
+			 
+			 while(rs.next()) {
+				 if(rs.getInt("year")!=year){
+					 pst=sqlConn.prepareStatement(DELETE_TRANSACTION);
+					 pst.setInt(1,year);
+					 //pst.executeUpdate();
+				 }else {}
+			 }
+		 }catch(SQLException e) {
+				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			}
+	 }
 }

@@ -31,4 +31,6 @@ public interface SQLStatements {
 	String SEARCH_SUPPLIESVIATXTSEARCH="SELECT * FROM tbl_supplies where item like ?";
 	
 	String SAVE_SUPPLIES="insert into tbl_transaction (trans_id, item_id, item, unit,action, quantity, day,month,year, entity) values(?,?,?,?,?,?,?,?,?,?)";
+	
+	String DELETE_TRANSACTION="delete from tbl_transaction where year=?";
 }
