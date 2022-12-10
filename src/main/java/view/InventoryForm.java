@@ -1,23 +1,30 @@
 package view;
 
-import java.awt.*;
-import javax.swing.*;
-import javax.swing.border.*;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import javax.swing.JFrame;
+import javax.swing.JMenuItem;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.SwingConstants;
+import javax.swing.border.MatteBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-
+import javaswingdev.SimpleTitleBar;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
-
 import view.buttons.CustomButton;
-import view.components.FormHeader;
-import view.components.TablePanel;
-import view.functions.DragListener;
+import view.components.panels.TablePanel;
+import javax.swing.JTable;
 
-public class InventoryForm extends JDialog implements GUIMethod {
+
+
+
+public class InventoryForm extends JFrame implements GUIMethod {
 	
 	private MigLayout layout;
-	private FormHeader header;
+	private SimpleTitleBar titleBar;
 	private JPanel panel,buttonPanel;
 	private DefaultTableModel tableModel;
 	private TablePanel tablePanel;
@@ -26,55 +33,65 @@ public class InventoryForm extends JDialog implements GUIMethod {
 	private JPopupMenu popUp,popBackup;
 	private JMenuItem printReport, printLog,backup,restore;
 	private CustomButton btnBackup;
-	private DragListener drag;
 	
 	public InventoryForm() {
+		
+	
 		init();
 		initComponents();
-	}
-
-	
-	public void init() {
-		drag=new DragListener();
-		addMouseListener(drag);
-		addMouseMotionListener(drag);
-		setUndecorated(true);
-		setSize(850,500);
-		setLocationRelativeTo(null);
-		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.X_AXIS));
+		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
 		
 	
 	}
+	
+	public void init() {
+		
+		
+		setUndecorated(true);
+		setPreferredSize(new Dimension(850,500));
+		pack(); 
+		setLocationRelativeTo(null);
+		
+		
+		
+		
+	}
+	
 
 	
 	public void initComponents() {
-		layout=new MigLayout("fill", "0[grow]0", "0[][][]0");
+		getContentPane().setLayout(new MigLayout("fillx", "0[grow,fill]0", "0[fill]0[grow,fill]0"));
+		layout=new MigLayout("fillx", "[fill]", "[fill][fill][fill]");
+		
+		titleBar=new SimpleTitleBar();
+		titleBar.setBackground(new Color(0, 81, 181));
+		getContentPane().add(titleBar, "cell 0 0, height 30!,width 100%");
+		titleBar.init(this);
 		
 		panel = new JPanel();
-		panel.setLayout(layout);
-		getContentPane().add(panel);
 		
-		header=new FormHeader();
-		header.setBackground(new Color(0, 80, 181));
-		panel.add(header,"cell 0 0, width 99%");
+		panel.setLayout(layout);
+		getContentPane().add(panel, "cell 0 1,alignx center,aligny center");
+		
+		
 		
 		buttonPanel = new JPanel();
-		buttonPanel.setLayout(new MigLayout("", "20[left][left][]50[][right]20[right]20[right]20[right]", "[40]"));
+		buttonPanel.setLayout(new MigLayout("", "[grow,left][grow,left][grow]50[grow][grow,right]20[grow,right]20[grow,right]20[right]", "[40]"));
 		
 		btnAdd=new CustomButton();
 		btnAdd.setFont(new Font("Verdana", Font.PLAIN, 12));
 		btnAdd.setText("Add Supply");
-		buttonPanel.add(btnAdd,"cell 0 0,width 100!,alignx left,height 30!");
+		buttonPanel.add(btnAdd,"cell 0 0,width 100%,alignx left,height 60%");
 		
 		btnRequest=new CustomButton();
 		btnRequest.setFont(new Font("Verdana", Font.PLAIN, 12));
 		btnRequest.setText("Request Supply");
-		buttonPanel.add(btnRequest,"cell 1 0,width 120!,alignx left,height 30!");
+		buttonPanel.add(btnRequest,"cell 1 0,width 100%,alignx left,height 60%");
 		
 		btnBackup = new CustomButton();
 		btnBackup.setText("Backup & Restore");
 		btnBackup.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnBackup, "cell 2 0,width 130!,alignx left,height 30!");
+		buttonPanel.add(btnBackup, "cell 2 0,width 100%,alignx left,height 60%");
 		
 		popBackup=new JPopupMenu();
 		
@@ -102,28 +119,30 @@ public class InventoryForm extends JDialog implements GUIMethod {
 		
 		
 		
-		buttonPanel.add(btnPrint,"cell 3 0,width 90!,alignx right,height 30!");
+		buttonPanel.add(btnPrint,"cell 3 0,width 100%,alignx right,height 60%");
 		
 		btnNewItem=new CustomButton();
 		btnNewItem.setFont(new Font("Verdana", Font.PLAIN, 12));
 		btnNewItem.setText("New Item");
-		buttonPanel.add(btnNewItem,"cell 4 0,width 90!,alignx right,height 30!");
+		buttonPanel.add(btnNewItem,"cell 4 0,width 100%,alignx right,height 60%");
 		
 		btnUpdate = new CustomButton();
 		btnUpdate.setEnabled(false);
 		btnUpdate.setText("Update");
 		btnUpdate.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnUpdate,"cell 5 0,width 90!,alignx right,height 30!");
+		buttonPanel.add(btnUpdate,"cell 5 0,width 100%,alignx right,height 60%");
 		
 		btnDelete = new CustomButton();
 		btnDelete.setEnabled(false);
 		btnDelete.setText("Delete");
 		btnDelete.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnDelete,"cell 6 0,width 90!,alignx right,height 30!");
+		buttonPanel.add(btnDelete,"cell 6 0,width 100%,alignx right,height 60%");
 		
-		panel.add(buttonPanel, "cell 0 1,growx,height 50!");
+		panel.add(buttonPanel, "cell 0 0,growx,height 10%, width 100%");
 		
 		tablePanel=new TablePanel();
+		tablePanel.getScrollPane().setPreferredSize(new Dimension(0, 0));
+		tablePanel.getTable().setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 		
 		tableModel=new DefaultTableModel(new Object[][] {},new String[] {"No",
 				"Item", "Unit", "Quantity Purchased", "Quantity Consumed", "Remaining Quantity"
@@ -168,9 +187,10 @@ public class InventoryForm extends JDialog implements GUIMethod {
 		for(int i=3;i<tablePanel.getTable().getColumnCount();i++) tablePanel.getTable().getColumnModel().getColumn(i).setPreferredWidth(150);
 		
 		
-		panel.add(tablePanel,"cell 0 2,alignx center, width 800!");
+		panel.add(tablePanel,"cell 0 1,growx, width 100%, height 100%");
 		
 	}
+	
 	
 	public JPopupMenu getPopUp() {
 		return popUp;
@@ -185,9 +205,7 @@ public class InventoryForm extends JDialog implements GUIMethod {
 	public DefaultTableModel getTableModel() {
 		return tableModel;
 	}
-	public FormHeader getHeader() {
-		return header;
-	}
+	
 
 	public CustomButton getBtnAdd() {
 		return btnAdd;

@@ -7,11 +7,17 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystemAlreadyExistsException;
+import java.nio.file.FileSystems;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -30,11 +36,6 @@ import model.Supply;
 import model.Transaction;
 import model.connection.DBConnection;
 import model.interfaces.SQLStatements;
-import net.lingala.zip4j.ZipFile;
-import net.lingala.zip4j.exception.ZipException;
-import net.lingala.zip4j.model.ZipParameters;
-import net.lingala.zip4j.model.enums.CompressionLevel;
-import net.lingala.zip4j.model.enums.CompressionMethod;
 import net.sf.jasperreports.engine.DefaultJasperReportsContext;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JRException;
@@ -109,8 +110,6 @@ public class InventoryControl implements SQLStatements{
 			
 		});
 		
-		//command for x button
-		frmInventory.getHeader().getbtnExit().addActionListener((ActionEvent e)->{frmInventory.dispose();});
 		
 		
 		//show popupmenu
@@ -230,12 +229,12 @@ public class InventoryControl implements SQLStatements{
 				@Override
 				public boolean accept(File file) {
 					String name=file.getName();
-					return file.isDirectory() || name.endsWith(".zip");
+					return file.isDirectory() || name.endsWith(".sql");
 				}
 			
 				@Override
 				public String getDescription() {
-					return "File SQL";
+					return "SQL";
 				}
 							
 							
@@ -363,7 +362,7 @@ public class InventoryControl implements SQLStatements{
 		
 
 		try {
-		LocalDate year=LocalDate.now();
+		
 		transactions=new ArrayList<>();
 		String date="";	
 		String[] options= {"","All","January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
@@ -373,8 +372,8 @@ public class InventoryControl implements SQLStatements{
 			
 		
 		if (option.getSelectedItem().equals("All")) {
-			pst=sqlConn.prepareStatement(CON_TBLTRANSACTIONNOW);
-			pst.setInt(1, year.getYear());
+			pst=sqlConn.prepareStatement(CON_TBLTRANSACTION);
+			
 			
 			rs=pst.executeQuery();
 			
@@ -419,7 +418,9 @@ public class InventoryControl implements SQLStatements{
 		parameters.put("InvLogsBean", itms);
 		
 	
-			InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryLogs.jrxml");
+			//InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryLogs.jrxml");
+			
+			InputStream input=getClass().getResourceAsStream("/reports/InventoryLogs.jrxml");
 			
 			JasperDesign jDesign=JRXmlLoader.load(input);
 			
@@ -540,7 +541,9 @@ public class InventoryControl implements SQLStatements{
 	//	parameters.put("date",date.getMonth() + " " + date.getYear());
 		
 	
-			InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryReports.jrxml");
+		//	InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryReports.jrxml");
+			
+			InputStream input=getClass().getResourceAsStream("/reports/InventoryReports.jrxml");
 			
 			JasperDesign jDesign=JRXmlLoader.load(input);
 			
@@ -557,9 +560,8 @@ public class InventoryControl implements SQLStatements{
 		transactions=new ArrayList<>();
 		try {
 		
-		LocalDate date=LocalDate.now();
-		pst=sqlConn.prepareStatement(CON_TBLTRANSACTIONNOW);
-		pst.setInt(1, date.getYear());
+		
+		pst=sqlConn.prepareStatement(CON_TBLTRANSACTION);
 		rs=pst.executeQuery();
 				
 			while (rs.next()) {
@@ -602,15 +604,18 @@ public class InventoryControl implements SQLStatements{
 			@Override
 			public void run() {
 				try {
-				//	path=file.getAbsolutePath();
+				
+				//	final String dumpPath=new File("").getAbsolutePath() +"\\src\\main\\resources\\bin\\mysqldump";
 					
 					
-					final String dumpPath=new File("").getAbsolutePath() +"\\src\\main\\resources\\bin\\mysqldump";
-					//String dumpPath="C:\\Users\\philip\\eclipse-workspace\\COA-main.zip_expanded\\COA-main\\src\\main\\resources\\bin\\mysqldump";
+					final String dumpPath= getFolderPath("bin") + "\\mysqldump ";
+					
+					
+					
 					
 					String execute= dumpPath  + " -h " + connect.getDBHOST() + " --port " +
 					connect.getDBPORT() + " -u " + connect.getUSER() + " --add-drop-database -B " +
-					connect.getDBNAME() + " -r \"" + new File("").getAbsolutePath() +"\\db.sql";
+					connect.getDBNAME() + " -r \"" + savePath;
 					
 					Process process=Runtime.getRuntime().exec(execute);
 					
@@ -619,7 +624,7 @@ public class InventoryControl implements SQLStatements{
 					if(processComplete==0) {
 						System.out.println("Backup Complete!");
 						JOptionPane.showMessageDialog(frmInventory, "Backup Complete!","Backup",JOptionPane.INFORMATION_MESSAGE);
-						toZip(new File("db.sql"),savePath);
+						//toZip(new File("db.sql"),savePath);
 						
 						
 					}
@@ -627,7 +632,7 @@ public class InventoryControl implements SQLStatements{
 						JOptionPane.showMessageDialog(frmInventory, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
 						;
 					}
-				}catch(IOException | InterruptedException e) {
+				}catch(IOException | InterruptedException | URISyntaxException e) {
 					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
 					
 					
@@ -649,16 +654,16 @@ public class InventoryControl implements SQLStatements{
 		
 		String fileName=df.format(date);
 		
-		return name + "\\" + connect.getDBNAME() +"_"+ fileName + ".zip";
+		return name + "\\" + connect.getDBNAME() +"_"+ fileName + ".sql";
 	}
 	
-	private void toZip(File filetoZip, String path) throws ZipException {
-		ZipFile zip=new ZipFile(path);
-		ZipParameters zipParam=new ZipParameters();
-		zipParam.setCompressionMethod(CompressionMethod.DEFLATE);
-		zipParam.setCompressionLevel(CompressionLevel.NORMAL);
-		zip.addFile(filetoZip,zipParam);
-	}
+//	private void toZip(File filetoZip, String path) throws ZipException {
+//		ZipFile zip=new ZipFile(path);
+//		ZipParameters zipParam=new ZipParameters();
+//		zipParam.setCompressionMethod(CompressionMethod.DEFLATE);
+//		zipParam.setCompressionLevel(CompressionLevel.NORMAL);
+//		zip.addFile(filetoZip,zipParam);
+//	}
 	
 	private void restoreDatabase(String zipPath) {
 		
@@ -669,12 +674,20 @@ public class InventoryControl implements SQLStatements{
 			
 				
 				try {
-					toUnzip(zipPath,new File("").getAbsolutePath() +"\\src\\main\\resources\\db");
+				//	toUnzip(zipPath,new File("").getAbsolutePath() +"\\src\\main\\resources\\db");
+				//	toUnzip(zipPath,getFolderPath("db").toString());
 					
-					file=new File("");
-					final String mysqlPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql";
+//					file=new File("");
+//					final String mysqlPath=file.getAbsolutePath() +"\\src\\main\\resources\\bin\\mysql";
+					final String mysqlPath=getFolderPath("bin") + "\\mysql ";
 					final String cmdPath="C:\\Windows\\system32\\cmd.exe ";
-					final String source=file.getAbsolutePath() +"\\src\\main\\resources\\db\\db.sql";
+					
+					
+					//final String source=file.getAbsolutePath() +"\\src\\main\\resources\\db\\db.sql";
+					//final String source=getFolderPath("db") + "\\db.sql";
+					final String source=zipPath;
+					
+					
 					
 //					String[] execute= {cmdPath,"/c",dumpPath ,"--host=",connect.getDBHOST(),"--protocol=" +"tcp","--port=",connect.getDBPORT(), " --user="+connect.getUSER() , " --password=",connect.getPASS()," --database="+connect.getDBNAME()," < " ,
 //					source};
@@ -728,7 +741,7 @@ public class InventoryControl implements SQLStatements{
 						
 					
 				
-				}catch(IOException | InterruptedException e) {
+				}catch(IOException | InterruptedException | URISyntaxException e) {
 					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
 					
 					
@@ -747,29 +760,53 @@ public class InventoryControl implements SQLStatements{
 	
 		
 	}
-	private void toUnzip(String zipPath, String output) throws ZipException {
-		 ZipFile zip=new ZipFile(zipPath);
-		 if (!zip.isEncrypted()) {
-			 zip.extractAll(output);
-	        }
-		// zip.extractAll(output);
-	}
+//	private void toUnzip(String zipPath, String output) throws ZipException {
+//		 ZipFile zip=new ZipFile(zipPath);
+//		
+//		 zip.extractAll(output);
+//	}
 	
 	 private void clearTransaction() {
 		 int year=LocalDate.now().getYear();
 		 try {
-			 pst=sqlConn.prepareStatement(CON_TBLTRANSACTION);
-			 rs=pst.executeQuery();
+			 pst=sqlConn.prepareStatement(DELETE_TRANSACTION);
+			 pst.setInt(1, year);
+			pst.executeUpdate();
 			 
-			 while(rs.next()) {
-				 if(rs.getInt("year")!=year){
-					 pst=sqlConn.prepareStatement(DELETE_TRANSACTION);
-					 pst.setInt(1,year);
-					 //pst.executeUpdate();
-				 }else {}
-			 }
+			 
+			 
 		 }catch(SQLException e) {
 				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
 			}
 	 }
+	 //https://stackoverflow.com/questions/11012819/how-can-i-access-a-folder-inside-of-a-resource-folder-from-inside-my-jar-file
+	 
+	 private Path getFolderPath(String folderName) throws URISyntaxException, IOException {
+		 	
+		 		
+		 		
+		    URI uri = getClass().getClassLoader().getResource(folderName).toURI();
+		    FileSystem fileSystem=null;
+		    if ("jar".equals(uri.getScheme())) {
+		    	try {
+		    	 fileSystem = FileSystems.newFileSystem(uri, Collections.emptyMap(), null);
+		         
+		    	 
+		    }catch (FileSystemAlreadyExistsException e) {
+		    	
+		    }
+		    finally {
+		    		if(fileSystem!=null) {
+		    			fileSystem.close();
+		    		}
+		    }
+		    	return fileSystem.getPath(folderName);		
+		    }
+		    else {
+		      return Paths.get(uri);
+		    }
+			
+		    
+		  }
+	
 }

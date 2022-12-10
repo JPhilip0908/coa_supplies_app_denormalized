@@ -10,8 +10,7 @@ import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
-
-import view.components.SuppliesTablePanel;
+import view.components.panels.SuppliesTablePanel;
 import view.datechooser.DateChooser;
 import view.functions.DragListener;
 
@@ -34,8 +33,6 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 	private DateChooser dateChooser;
 	private DragListener drag;
 	private JTextField txtTransID;
-	private CustomButton btnDate;
-	
 	public ChosenSuppliesDialog(TransactionDialog dlgTransaction) {
 		
 		this.dlgTransaction=dlgTransaction;

@@ -1,17 +1,9 @@
 package view.dialogs;
 
 import java.awt.*;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.MatteBorder;
-import javax.swing.border.TitledBorder;
-import javax.swing.event.TableModelEvent;
-import javax.swing.event.TableModelListener;
 import javax.swing.table.*;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
@@ -19,8 +11,6 @@ import view.InventoryForm;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
 import view.components.SelectAllHeader;
-import view.components.TablePanel;
-import view.components.TransactionTablePanel;
 import view.customtablemodel.CustomTableModel;
 import view.functions.DragListener;
 import view.functions.HintTextField;

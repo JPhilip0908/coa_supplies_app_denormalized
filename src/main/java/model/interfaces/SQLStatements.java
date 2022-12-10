@@ -20,7 +20,6 @@ public interface SQLStatements {
 	
 	String CON_TBLTRANSACTION="SELECT * FROM tbl_transaction";
 	
-	String CON_TBLTRANSACTIONNOW="SELECT * FROM tbl_transaction where year=?";
 	
 	String SEARCH_TRANSACTIONMONTH="SELECT * FROM tbl_transaction where month=?";
 	
@@ -32,5 +31,5 @@ public interface SQLStatements {
 	
 	String SAVE_SUPPLIES="insert into tbl_transaction (trans_id, item_id, item, unit,action, quantity, day,month,year, entity) values(?,?,?,?,?,?,?,?,?,?)";
 	
-	String DELETE_TRANSACTION="delete from tbl_transaction where year=?";
+	String DELETE_TRANSACTION="delete  from tbl_transaction where  not year=?";
 }
