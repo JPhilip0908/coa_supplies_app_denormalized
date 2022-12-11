@@ -155,7 +155,6 @@ public class InventoryControl implements SQLStatements{
 			action="Add";
 			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
 			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);		
-			System.out.println(action);
 			dlgTransaction.setVisible(true);
 			
 			
@@ -166,7 +165,7 @@ public class InventoryControl implements SQLStatements{
 			action="Consume";
 			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
 			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);	
-			System.out.println(action);
+		
 			dlgTransaction.setVisible(true);
 			
 		});
@@ -390,7 +389,7 @@ public class InventoryControl implements SQLStatements{
 		else{
 			pst=sqlConn.prepareStatement(SEARCH_TRANSACTIONMONTH);
 			pst.setInt(1, option.getSelectedIndex()-1);
-			System.out.println(option.getSelectedIndex());
+			
 			rs=pst.executeQuery();
 			while(rs.next()) {
 			date=rs.getInt("month") + "/" + rs.getInt("day") + "/" +rs.getInt("year");

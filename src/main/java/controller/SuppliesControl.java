@@ -28,7 +28,7 @@ public class SuppliesControl implements SQLStatements{
 	private Connection sqlConn;
 	private ChosenSuppliesDialog dlgSupplies;
 	private List<Supply> supplies;
-	private int added, consume;
+	private int added, consume,quantity;
 	private InventoryForm frmInventory;
 	private String action;
 	private int diff;
@@ -141,8 +141,9 @@ public class SuppliesControl implements SQLStatements{
 				for(int i=0;i<dlgSupplies.getTablePanel().getTable().getRowCount();i++) {
 					getData(i);	
 					calculateQuantity(i);
-					if(Integer.valueOf(dlgSupplies.getTableModel().getValueAt(i, 3).toString())==0) {
+					if(dlgSupplies.getTableModel().getValueAt(i, 3)==null) {
 						JOptionPane.showMessageDialog(null,"The " +transaction.getItemName() + " value is zero", "", JOptionPane.WARNING_MESSAGE);
+						continue;
 					}else {
 						
 						pst=sqlConn.prepareStatement(SAVE_SUPPLIES);
@@ -178,7 +179,7 @@ public class SuppliesControl implements SQLStatements{
 	private void calculateQuantity(int row) {
 		
 		try {
-			int quantity=0;
+		
 			
 			pst=sqlConn.prepareStatement(SEARCH_ITEM);
 			pst.setInt(1,Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 0))));
@@ -195,39 +196,41 @@ public class SuppliesControl implements SQLStatements{
 			pst=sqlConn.prepareStatement(UPDATE_ITEMQUANTITY);
 			
 			if(action.equals("Add")) {
-				
-				added=Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 3)));
+				added=Integer.valueOf(String.valueOf((dlgSupplies.getTableModel().getValueAt(row,3)==null)?"0":dlgSupplies.getTableModel().getValueAt(row,3)));
 				quantity=supply.getQuantityAdded()+added;
 				pst.setInt(1,quantity);
-				pst.setInt(2, supply.getQuantityAdded());
+				pst.setInt(2, supply.getQuantityConsumed());
 				pst.setInt(3, supply.getRemainingQuantity()+added);
 				pst.setInt(4, Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 0))));
 				pst.executeUpdate();
+				transaction.setQuantity(added);
 			}
 			else if(action.equals("Consume")) {
-				consume=Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 3)));
+				consume=Integer.valueOf(String.valueOf((dlgSupplies.getTableModel().getValueAt(row,3)==null)?"0":dlgSupplies.getTableModel().getValueAt(row,3)));
 				diff=supply.getRemainingQuantity()-consume;
-				System.out.println(diff);
+				
 				if(diff<0) {
-				//	diff=supply.getRemainingQuantity();
+			
 					JOptionPane.showMessageDialog(null,"Supply are not enough. Only " + supply.getRemainingQuantity()+ " " +transaction.getUnit()+"/s" + " of " + transaction.getItemName() +
 							" will be given to the requestor.","",JOptionPane.INFORMATION_MESSAGE);
-					transaction.setQuantity(consume);
+					transaction.setQuantity(supply.getRemainingQuantity());
 					pst.setInt(3,0);	
+					quantity=supply.getRemainingQuantity();
 					
 				}else {
 					pst.setInt(3, diff);
 					transaction.setQuantity(consume);
+					quantity=supply.getQuantityConsumed()+consume;
 				}
-				quantity=supply.getQuantityConsumed()+consume;
-				
-				pst.setInt(1,supply.getQuantityAdded());
+				pst.setInt(1, supply.getQuantityAdded());
 				pst.setInt(2, quantity);
-				
 				
 				pst.setInt(4, Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 0))));
 				pst.executeUpdate();
+				
+
 			}
+			
 			
 			
 			
@@ -244,14 +247,6 @@ public class SuppliesControl implements SQLStatements{
 		transaction.setItemName(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 1)));
 		transaction.setUnit(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 2)));
 		transaction.setAction(action);
-		try {
-			if(action.equals("Add"))transaction.setQuantity(Integer.parseInt(String.valueOf(dlgSupplies.getTableModel().getValueAt(row, 3))));
-			
-		}catch(NumberFormatException e) {
-			transaction.setQuantity(0);
-		}
-		
-		
 		transaction.setDay(dlgSupplies.getDateChooser().getSelectedDate().getDay());
 		transaction.setMonth((dlgSupplies.getDateChooser().getSelectedDate().getMonth()));
 		transaction.setYear(dlgSupplies.getDateChooser().getSelectedDate().getYear());
