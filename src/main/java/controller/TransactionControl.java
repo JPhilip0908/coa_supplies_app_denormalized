@@ -54,73 +54,26 @@ public class TransactionControl implements SQLStatements {
 		
 		displayTable();
 		
-		dlgTransaction.getHeader().getbtnExit().addActionListener((ActionEvent e)->{
-			dlgTransaction.dispose();
-				
-			
-		});
+		this.dlgTransaction.getHeader().getbtnExit().addActionListener((ActionEvent e)->{this.dlgTransaction.dispose();});
 		
-		dlgTransaction.getBtnChoose().addActionListener((ActionEvent e)->{
-			
-			
-			supplies=getTableData();
-			dlgSupplies=new ChosenSuppliesDialog(dlgTransaction);
-			SuppliesControl suppliesControl=new SuppliesControl(supplies,dlgSupplies,dlgTransaction.getFrmInventory(),action);
-			System.out.println(action);
-			if(action.equals("Add")) dlgSupplies.getBtnAdd().setText("Approve");
-			else dlgSupplies.getBtnAdd().setText("Request");
-			dlgSupplies.setVisible(true);
-			dlgTransaction.dispose();
-			
+		this.dlgTransaction.getBtnChoose().addActionListener((ActionEvent e)->{ showSuppliesDialog();});
 		
-		});
+		this.dlgTransaction.getTableModel().addTableModelListener(new TransactionTableListener());
 		
-		dlgTransaction.getTableModel().addTableModelListener(new TableModelListener() {
-
-			@Override
-			public void tableChanged(TableModelEvent e) {
-					int row=e.getFirstRow();
-					int col=e.getColumn();
-						
-					if(col==0) {
-						TableModel model=(TableModel) e.getSource();
-						String columnName=model.getColumnName(col);
-						Boolean checked=(Boolean) model.getValueAt(row, col);
-						if(checked) {
-							dlgTransaction.getBtnChoose().setEnabled(true);
-						}else {
-							dlgTransaction.getBtnChoose().setEnabled(false);
-						}
-					}
-					
-			
-				
-			}});
-		
-		dlgTransaction.getTxtSearch().getDocument().addDocumentListener(new DocumentListener() {
-
-			@Override
-			public void insertUpdate(DocumentEvent e) {
-				searchItem();
-				dlgTransaction.getTable().repaint();
-				
-			}
-
-			@Override
-			public void removeUpdate(DocumentEvent e) {
-				searchItem();
-				dlgTransaction.getTable().repaint();
-			}
-
-			@Override
-			public void changedUpdate(DocumentEvent e) {
-//				searchItem();
-//				dlgTransaction.getTable().repaint();
-				
-			}});
+		this.dlgTransaction.getTxtSearch().getDocument().addDocumentListener(new SearchListener());
 		
 	}
-	
+	private void showSuppliesDialog() {
+		supplies=getTableData();
+		dlgSupplies=new ChosenSuppliesDialog(dlgTransaction);
+		SuppliesControl suppliesControl=new SuppliesControl(supplies,dlgSupplies,dlgTransaction.getFrmInventory(),action);
+		System.out.println(action);
+		if(action.equals("Add")) dlgSupplies.getBtnAdd().setText("Approve");
+		else dlgSupplies.getBtnAdd().setText("Request");
+		dlgSupplies.setVisible(true);
+		dlgTransaction.dispose();
+		
+	}
 
 	//display data to table
 		private void displayTable() {
@@ -206,6 +159,48 @@ public class TransactionControl implements SQLStatements {
 			}
 		}
 		
+		private class TransactionTableListener implements TableModelListener{
+
+			@Override
+			public void tableChanged(TableModelEvent e) {
+					int row=e.getFirstRow();
+					int col=e.getColumn();
+						
+					if(col==0) {
+						TableModel model=(TableModel) e.getSource();
+						String columnName=model.getColumnName(col);
+						Boolean checked=(Boolean) model.getValueAt(row, col);
+						if(checked) {
+							dlgTransaction.getBtnChoose().setEnabled(true);
+						}else {
+							dlgTransaction.getBtnChoose().setEnabled(false);
+						}
+					}
+					
+			
+			}
+		}
 		
-		
+		private class SearchListener implements DocumentListener{
+			
+			@Override
+			public void insertUpdate(DocumentEvent e) {
+				searchItem();
+				dlgTransaction.getTable().repaint();
+				
+			}
+
+			@Override
+			public void removeUpdate(DocumentEvent e) {
+				searchItem();
+				dlgTransaction.getTable().repaint();
+			}
+
+			@Override
+			public void changedUpdate(DocumentEvent e) {
+//				searchItem();
+//				dlgTransaction.getTable().repaint();
+				
+			}
+		}
 }

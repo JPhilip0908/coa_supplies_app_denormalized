@@ -1,22 +1,17 @@
 package main;
 
-import controller.InventoryControl;
-import model.Supply;
-import view.InventoryForm;
+import controller.HostController;
+import view.HostDialog;
 
 
 public class Main {
 
 	public static void main(String[] args) {
 		
-	
-	
-		 Supply supply=new Supply();
-		 InventoryForm frmInventory=new InventoryForm();
-		 InventoryControl inventoryController=new InventoryControl(supply,frmInventory);
-		 frmInventory.setVisible(true);
 		 
-	
+		HostDialog dlgHost=new HostDialog();
+		HostController controller=new HostController(dlgHost);
+		dlgHost.setVisible(true);
 	}
 }
 

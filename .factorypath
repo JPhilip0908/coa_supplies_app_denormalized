@@ -35,4 +35,5 @@
     <factorypathentry kind="VARJAR" id="M2_REPO/com/miglayout/miglayout-core/5.2/miglayout-core-5.2.jar" enabled="true" runInBatchMode="false"/>
     <factorypathentry kind="VARJAR" id="M2_REPO/javaswingdev/title-bar/1.0/title-bar-1.0.jar" enabled="true" runInBatchMode="false"/>
     <factorypathentry kind="VARJAR" id="M2_REPO/javaswingdev/gradient-icon-font/1.0/gradient-icon-font-1.0.jar" enabled="true" runInBatchMode="false"/>
+    <factorypathentry kind="VARJAR" id="M2_REPO/com/google/code/gson/gson/2.10/gson-2.10.jar" enabled="true" runInBatchMode="false"/>
 </factorypath>

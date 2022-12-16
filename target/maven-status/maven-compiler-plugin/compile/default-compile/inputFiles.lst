@@ -10,9 +10,11 @@ E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\functions\JTextFieldLim
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\datechooser\Years.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\components\panels\TransactionTablePanel.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\datechooser\DateChooser.java
+E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\HostDialog.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\datechooser\EventDateChooser.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\components\panels\SuppliesTablePanel.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\datechooser\SelectedDate.java
+E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\model\Host.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\model\interfaces\GUIMethod.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\components\panels\TablePanel.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\dialogs\ChosenSuppliesDialog.java
@@ -27,6 +29,7 @@ E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\scrollbar\ScrollBarCust
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\controller\InputControl.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\buttons\CustomButton.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\main\Main.java
+E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\controller\HostController.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\model\Transaction.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\functions\DigitOnlyFormat.java
 E:\PHILIP_FILES\eclipse-workspace\COA\src\main\java\view\InventoryForm.java

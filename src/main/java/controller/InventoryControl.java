@@ -5,6 +5,7 @@ import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -31,6 +32,7 @@ import javax.swing.border.MatteBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.filechooser.FileFilter;
 
+import model.Host;
 import model.QuarterlyReport;
 import model.Supply;
 import model.Transaction;
@@ -63,7 +65,7 @@ public class InventoryControl implements SQLStatements{
 	private ResultSet rs;
 	private List<Transaction> transactions;
 	private List<Supply> supplies;
-	
+	private Host host;
 	@SuppressWarnings("rawtypes")
 	private List<QuarterlyReport> quarterlyReports;
 	private InventoryInputDialog dlgInventoryInput;
@@ -74,8 +76,11 @@ public class InventoryControl implements SQLStatements{
 	private String path,savePath;
 	File file;
 	
-	public InventoryControl(Supply supply, InventoryForm frmInventory) {
+	public InventoryControl(String host, Supply supply, InventoryForm frmInventory) {
 		connect=new DBConnection();
+		
+		connect.setDBHost(host);
+		
 		connect.connectDB();
 		
 		sqlConn=connect.getSQLConn();
@@ -89,139 +94,36 @@ public class InventoryControl implements SQLStatements{
 			displayTable();
 		
 		
-		frmInventory.getBtnNewItem().addActionListener((ActionEvent e)->{
-			
-			dlgInventoryInput=new InventoryInputDialog(frmInventory);
-			inputController=new InputControl(supply,dlgInventoryInput);
-			populate();
-			dlgInventoryInput.getTxtAdded().setEnabled(false);
-			dlgInventoryInput.getTxtConsumed().setEnabled(false);
-			dlgInventoryInput.getTxtRemaining().setEnabled(false);
-			
-			//change label of txtRemaining to "Quantity"
-			dlgInventoryInput.getTxtRemaining().setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Quantity", 
-					TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));	
-			
-			dlgInventoryInput.getTxtRemaining().setText("To be filled when adding supplies");
-			dlgInventoryInput.setAction("New");
-			inputController.loadID();
-			dlgInventoryInput.setVisible(true);
-			
-			
-		});
+		this.frmInventory.getBtnNewItem().addActionListener((ActionEvent e)->{showInputDialog();});
 		
 		
 		
 		//show popupmenu
-		frmInventory.getBtnPrint().addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				if(e.getClickCount()==1){
-		            frmInventory.getPopUp().show(e.getComponent(), e.getX(), e.getY());
-		            }
-			}
-		});
+		this.frmInventory.getBtnPrint().addMouseListener(new PopupListener());
 		
-		frmInventory.getBtnBackup().addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				if(e.getClickCount()==1){
-		            frmInventory.getPopBackup().show(e.getComponent(), e.getX(), e.getY());
-		            }
-			}
-		});
-		frmInventory.getBtnDelete().addActionListener((ActionEvent e)->{deleteItem();});
+		this.frmInventory.getBtnBackup().addMouseListener(new BackupListener());
 		
-		frmInventory.getBtnUpdate().addActionListener((ActionEvent e)->{
-			
-			dlgInventoryInput=new InventoryInputDialog(frmInventory);
-			inputController=new InputControl(supply,dlgInventoryInput);
-			populate();
-			dlgInventoryInput.getTxtID().setText(String.valueOf(supply.getItemNo()));
-			dlgInventoryInput.getTxtItem().setText(supply.getItemName());
-			dlgInventoryInput.getCbxUnit().getModel().setSelectedItem(supply.getUnit());
-			dlgInventoryInput.getTxtAdded().setText(String.valueOf(supply.getQuantityAdded()));
-			dlgInventoryInput.getTxtConsumed().setText(String.valueOf(supply.getQuantityConsumed()));
-			dlgInventoryInput.getTxtRemaining().setText(String.valueOf(supply.getRemainingQuantity()));
-			dlgInventoryInput.setAction("Update");
-			dlgInventoryInput.setVisible(true);
-			
-			
-			
-		});
+		this.frmInventory.getBtnDelete().addActionListener((ActionEvent e)->{deleteItem();});
 		
-		frmInventory.getBtnAdd().addActionListener((ActionEvent e)->{
-			
-			action="Add";
-			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);		
-			dlgTransaction.setVisible(true);
-			
-			
-			
-		});
+		this.frmInventory.getBtnUpdate().addActionListener((ActionEvent e)->{showUpdateDialog();});
 		
-		frmInventory.getBtnRequest().addActionListener((ActionEvent e)->{
-			action="Consume";
-			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);	
+		this.frmInventory.getBtnAdd().addActionListener((ActionEvent e)->{showAddTransactionDialog();});
 		
-			dlgTransaction.setVisible(true);
-			
-		});
+		this.frmInventory.getBtnRequest().addActionListener((ActionEvent e)->{showRequestTransactionDialog();});
 		
-		frmInventory.getTablePanel().getTable().addMouseListener(new MouseAdapter() {
-
-			@Override
-			public void mouseClicked(MouseEvent e) {
-				try {
-					if(e.getClickCount()==1) {
-						getTableData();
-						
-					}
-					
-				}catch(Exception ex) {}
-			}
-			
-			@Override
-			public void mousePressed(MouseEvent e) {
-				frmInventory.getBtnDelete().setEnabled(true);
-				frmInventory.getBtnUpdate().setEnabled(true);
-				
-			}
-		});
-		
+		this.frmInventory.getTablePanel().getTable().addMouseListener(new TablePanelListener());
 	
-		frmInventory.getPrintLog().addActionListener((ActionEvent e)->{
-			printInventoryLog();
-			
-			
-		});
+		this.frmInventory.getPrintLog().addActionListener((ActionEvent e)->{printInventoryLog();});
 		
-		frmInventory.getPrintReport().addActionListener((ActionEvent e)->{
-			printInventoryReports();
-		});
+		this.frmInventory.getPrintReport().addActionListener((ActionEvent e)->{printInventoryReports();});
 		
-		frmInventory.getBackup().addActionListener((ActionEvent e)->{
-			fileChooser=new JFileChooser();
-			
-			file=new File("");
-			fileChooser.setSelectedFile(new File(toNameFile("")));
-			int click =fileChooser.showSaveDialog(frmInventory);
-			
-			if(click==JFileChooser.APPROVE_OPTION) {
-				file=fileChooser.getSelectedFile();
-				savePath=file.getParent();
-				savePath=toNameFile(savePath);
-				
-				backupDatabase(savePath);
-				
-			}
-			
-		});
+		this.frmInventory.getBackup().addActionListener((ActionEvent e)->{ showBackupFileChooser();});
 		
-		frmInventory.getRestore().addActionListener((ActionEvent e)->{
-			try {
+		this.frmInventory.getRestore().addActionListener((ActionEvent e)->{showRestoreFileChooser();});
+		
+	}
+	private void showRestoreFileChooser() {
+		try {
 			fileChooser=new JFileChooser();
 			fileChooser.setFileFilter(new FileFilter() {
 
@@ -255,13 +157,75 @@ public class InventoryControl implements SQLStatements{
 				
 			}
 				
-			} catch (IOException e1) {
-				// TODO Auto-generated catch block
-				e1.printStackTrace();
+			} catch (IOException e) {
+				JOptionPane.showMessageDialog(null, e,"", JOptionPane.ERROR_MESSAGE);
 			}
-		});
+	}
+	private void showBackupFileChooser() {
+		fileChooser=new JFileChooser();
+		
+		file=new File("");
+		fileChooser.setSelectedFile(new File(toNameFile("")));
+		int click =fileChooser.showSaveDialog(frmInventory);
+		
+		if(click==JFileChooser.APPROVE_OPTION) {
+			file=fileChooser.getSelectedFile();
+			savePath=file.getParent();
+			savePath=toNameFile(savePath);
+			
+			backupDatabase(savePath);
+			
+		}
 		
 	}
+	private void showRequestTransactionDialog() {
+		action="Consume";
+		TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
+		TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);	
+	
+		dlgTransaction.setVisible(true);
+	}
+	private void showAddTransactionDialog() {
+		action="Add";
+		TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
+		TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);		
+		dlgTransaction.setVisible(true);
+		
+	}
+	private void showUpdateDialog() {
+		dlgInventoryInput=new InventoryInputDialog(frmInventory);
+		inputController=new InputControl(supply,dlgInventoryInput);
+		populate();
+		dlgInventoryInput.getTxtID().setText(String.valueOf(supply.getItemNo()));
+		dlgInventoryInput.getTxtItem().setText(supply.getItemName());
+		dlgInventoryInput.getCbxUnit().getModel().setSelectedItem(supply.getUnit());
+		dlgInventoryInput.getTxtAdded().setText(String.valueOf(supply.getQuantityAdded()));
+		dlgInventoryInput.getTxtConsumed().setText(String.valueOf(supply.getQuantityConsumed()));
+		dlgInventoryInput.getTxtRemaining().setText(String.valueOf(supply.getRemainingQuantity()));
+		dlgInventoryInput.setAction("Update");
+		dlgInventoryInput.setVisible(true);
+		
+	}
+	private void showInputDialog() {
+		
+		dlgInventoryInput=new InventoryInputDialog(frmInventory);
+		inputController=new InputControl(supply,dlgInventoryInput);
+		populate();
+		dlgInventoryInput.getTxtAdded().setEnabled(false);
+		dlgInventoryInput.getTxtConsumed().setEnabled(false);
+		dlgInventoryInput.getTxtRemaining().setEnabled(false);
+		
+		//change label of txtRemaining to "Quantity"
+		dlgInventoryInput.getTxtRemaining().setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Quantity", 
+				TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));	
+		
+		dlgInventoryInput.getTxtRemaining().setText("To be filled when adding supplies");
+		dlgInventoryInput.setAction("New");
+		inputController.loadID();
+		dlgInventoryInput.setVisible(true);
+		
+	}
+	
 	
 	//display data to table
 	private void displayTable() {
@@ -358,8 +322,6 @@ public class InventoryControl implements SQLStatements{
 	}
 	
 	private void printInventoryLog() {
-		
-
 		try {
 		
 		transactions=new ArrayList<>();
@@ -612,7 +574,7 @@ public class InventoryControl implements SQLStatements{
 					
 					
 					
-					String execute= dumpPath  + " -h " + connect.getDBHOST() + " --port " +
+					String execute= dumpPath  + " -h " + connect.getDBHost() + " --port " +
 					connect.getDBPORT() + " -u " + connect.getUSER() + " --add-drop-database -B " +
 					connect.getDBNAME() + " -r \"" + savePath;
 					
@@ -694,7 +656,7 @@ public class InventoryControl implements SQLStatements{
 					//credits to https://mariadb.com/kb/en/configuring-mariadb-for-remote-client-access/ 
 					//https://www.javaartifacts.com/restore-mysql-database-backup-using-java/
 					
-					String execute= cmdPath+"/c"+mysqlPath +" --host="+connect.getDBHOST()+" --protocol=" +"tcp"+" --port="+
+					String execute= cmdPath+"/c"+mysqlPath +" --host="+connect.getDBHost()+" --protocol=" +"tcp"+" --port="+
 					connect.getDBPORT()+ " --user="+connect.getUSER() + " --password="+connect.getPASS()+" --database="+connect.getDBNAME()+" < " +source;
 					
 					System.out.println(execute);
@@ -807,5 +769,41 @@ public class InventoryControl implements SQLStatements{
 			
 		    
 		  }
+	 
+	 private class TablePanelListener extends MouseAdapter{
+		 @Override
+			public void mouseClicked(MouseEvent e) {
+				try {
+					if(e.getClickCount()==1) {
+						getTableData();
+						
+					}
+					
+				}catch(Exception ex) {}
+			}
+			
+			@Override
+			public void mousePressed(MouseEvent e) {
+				frmInventory.getBtnDelete().setEnabled(true);
+				frmInventory.getBtnUpdate().setEnabled(true);
+				
+			}
+	 }
+	 private class BackupListener extends MouseAdapter{
+	 @Override
+		public void mouseClicked(MouseEvent e) {
+			if(e.getClickCount()==1){
+	            frmInventory.getPopBackup().show(e.getComponent(), e.getX(), e.getY());
+	            }
+		}
+	 }
+	 private class PopupListener extends MouseAdapter{
+		 @Override
+		 public void mouseClicked(MouseEvent e) {
+				if(e.getClickCount()==1){
+		            frmInventory.getPopUp().show(e.getComponent(), e.getX(), e.getY());
+		            }
+			}
+	 }
 	
 }

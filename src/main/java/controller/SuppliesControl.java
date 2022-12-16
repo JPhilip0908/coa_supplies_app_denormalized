@@ -42,61 +42,21 @@ public class SuppliesControl implements SQLStatements{
 		this.frmInventory=frmInventory;
 		this.action=action;
 		supply=new Supply();
-		System.out.println(action);
+
 		displayTable(supplies);
 		loadID();
-		dlgSupplies.getHeader().getbtnExit().addActionListener((ActionEvent e)->{
-			dlgSupplies.dispose();
-			
-			
-		});
+		this.dlgSupplies.getHeader().getbtnExit().addActionListener((ActionEvent e)->{dlgSupplies.dispose();	});
 		
-		dlgSupplies.addWindowFocusListener((new WindowAdapter() {
-			
-			public void windowGainedFocus(WindowEvent e) {
-             dlgSupplies.getTablePanel().getTable().requestFocusInWindow();
-             dlgSupplies.getTablePanel().getTable().editCellAt(0,3);
-             dlgSupplies.getTablePanel().getTable().getEditorComponent().requestFocus();
-                
-            }
-		}));
+		this.dlgSupplies.addWindowFocusListener(new TableFocusListener());
 		
-		dlgSupplies.getBtnAdd().addActionListener((ActionEvent e)->{
+		this.dlgSupplies.getBtnAdd().addActionListener((ActionEvent e)->{
 			saveSupplies();
 			
 		});
 		
-		dlgSupplies.getTableModel().addTableModelListener(new TableModelListener() {
-
-			@Override
-			public void tableChanged(TableModelEvent e) {
-				
-				int col=e.getColumn();
-				int row=e.getFirstRow();
-				if(col==3) {
-					TableModel model=(TableModel) e.getSource();
-					//String columnName=model.getColumnName(col)
-					String str=  model.getValueAt(row, col).toString();
-					if(str.isEmpty()) {
-						dlgSupplies.getBtnAdd().setEnabled(false);
-						
-					}else {
-						dlgSupplies.getBtnAdd().setEnabled(true);
-					}
-					
-				}
-				
-			}
-					
-		});		
+		this.dlgSupplies.getTableModel().addTableModelListener(new TablePanelModelListener());
 		
-		dlgSupplies.getTxtDate().addActionListener((ActionEvent e)->{
-			
-			dlgSupplies.getDateChooser().showPopup();
-			
-		});
-
-			
+		this.dlgSupplies.getTxtDate().addActionListener((ActionEvent e)->{this.dlgSupplies.getDateChooser().showPopup();});		
 	}
 	
 	
@@ -273,5 +233,34 @@ public class SuppliesControl implements SQLStatements{
 			dlgTransaction.setVisible(true);
 		}
 	}
-
+	private class TableFocusListener extends WindowAdapter{
+		@Override
+		public void windowGainedFocus(WindowEvent e) {
+            dlgSupplies.getTablePanel().getTable().requestFocusInWindow();
+            dlgSupplies.getTablePanel().getTable().editCellAt(0,3);
+            dlgSupplies.getTablePanel().getTable().getEditorComponent().requestFocus();
+               
+           }
+	}
+	private class TablePanelModelListener implements TableModelListener{
+		@Override
+		public void tableChanged(TableModelEvent e) {
+			
+			int col=e.getColumn();
+			int row=e.getFirstRow();
+			if(col==3) {
+				TableModel model=(TableModel) e.getSource();
+				//String columnName=model.getColumnName(col)
+				String str=  model.getValueAt(row, col).toString();
+				if(str.isEmpty()) {
+					dlgSupplies.getBtnAdd().setEnabled(false);
+					
+				}else {
+					dlgSupplies.getBtnAdd().setEnabled(true);
+				}
+				
+			}
+			
+		}
+	}
 }

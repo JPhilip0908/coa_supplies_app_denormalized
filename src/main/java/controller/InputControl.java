@@ -39,32 +39,27 @@ public class InputControl implements SQLStatements {
 		
 		
 		
-		dlgInventoryInput.getHeader().getbtnExit().addActionListener((ActionEvent e)->{dlgInventoryInput.dispose();});
+		this.dlgInventoryInput.getHeader().getbtnExit().addActionListener((ActionEvent e)->{dlgInventoryInput.dispose();});
 		
-		dlgInventoryInput.addWindowFocusListener((new WindowAdapter() {
-			public void windowGainedFocus(WindowEvent e) {
-                dlgInventoryInput.getTxtItem().requestFocusInWindow();
-            }
-		}));
+		this.dlgInventoryInput.addWindowFocusListener(new InputFocusListener());
 		
 		
-		
-		dlgInventoryInput.getBtnSave().addActionListener((ActionEvent e)->{
+		this.dlgInventoryInput.getBtnSave().addActionListener((ActionEvent e)->{
 			
-		if( dlgInventoryInput.getAction().equals("New"))	saveItem();
-		else if(dlgInventoryInput.getAction().equals("Update")) updateItem();
+		if( this.dlgInventoryInput.getAction().equals("New"))	saveItem();
+		else if(this.dlgInventoryInput.getAction().equals("Update")) updateItem();
 		
 		});
 		
 		
 		
-		dlgInventoryInput.getTxtAdded().addKeyListener(new DigitOnlyFormat());
-		dlgInventoryInput.getTxtAdded().setDocument(new JTextFieldLimit(3));
+		this.dlgInventoryInput.getTxtAdded().addKeyListener(new DigitOnlyFormat());
+		this.dlgInventoryInput.getTxtAdded().setDocument(new JTextFieldLimit(3));
 		
 		
 		
-		dlgInventoryInput.getTxtConsumed().addKeyListener(new DigitOnlyFormat());
-		dlgInventoryInput.getTxtConsumed().setDocument(new JTextFieldLimit(3));
+		this.dlgInventoryInput.getTxtConsumed().addKeyListener(new DigitOnlyFormat());
+		this.dlgInventoryInput.getTxtConsumed().setDocument(new JTextFieldLimit(3));
 		
 		
 		
@@ -173,6 +168,13 @@ public class InputControl implements SQLStatements {
 		}
 	}
 	
+	private class InputFocusListener extends WindowAdapter{
+		@Override
+		public void windowGainedFocus(WindowEvent e) {
+			
+            dlgInventoryInput.getTxtItem().requestFocusInWindow();
+        }
+	}
 	
 	
 }

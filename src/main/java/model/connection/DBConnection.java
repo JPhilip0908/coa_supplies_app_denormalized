@@ -8,7 +8,7 @@ public class DBConnection {
 	private  final String PASS="";
 	//private  final String dbConn="jdbc:mysql://localhost:3307/dbcoa";
 	private final String DBNAME="dbcoa";
-	private final String DBHOST="localhost";
+	private  String dbHost="localhost";
 	private final String DBPORT="3307";
 	private Connection sqlConn;
 	
@@ -19,7 +19,7 @@ public class DBConnection {
 			int rsdb=-1;
 			
 			Class.forName("com.mysql.cj.jdbc.Driver");
-			sqlConn=DriverManager.getConnection("jdbc:mysql://" + DBHOST +":" + DBPORT + "/"  ,USER,PASS);
+			sqlConn=DriverManager.getConnection("jdbc:mysql://" + dbHost +":" + DBPORT + "/"  ,USER,PASS);
 			Statement statement = sqlConn.createStatement();
 			rsdb = statement.executeUpdate("CREATE DATABASE IF NOT EXISTS "+DBNAME);
 				if(rsdb == 1){
@@ -36,7 +36,7 @@ public class DBConnection {
 		try {
 				
 			
-			sqlConn=DriverManager.getConnection("jdbc:mysql://" + DBHOST +":" + DBPORT + "/" + DBNAME ,USER,PASS);
+			sqlConn=DriverManager.getConnection("jdbc:mysql://" + dbHost +":" + DBPORT + "/" + DBNAME ,USER,PASS);
 				
 		}catch(SQLException e) {
 			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
@@ -62,8 +62,12 @@ public class DBConnection {
 		return DBNAME;
 	}
 
-	public String getDBHOST() {
-		return DBHOST;
+	public String getDBHost() {
+		return dbHost;
+	}
+	
+	public void setDBHost(String dbHost) {
+		this.dbHost=dbHost;
 	}
 
 	public String getDBPORT() {

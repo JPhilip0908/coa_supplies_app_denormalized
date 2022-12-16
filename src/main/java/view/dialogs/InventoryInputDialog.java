@@ -52,7 +52,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 		setUndecorated(true);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.X_AXIS));
-		
+		getContentPane().setBackground(new Color(255, 255, 255));
 		
 		
 	}
@@ -102,7 +102,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 		cbxUnit.setOpaque(false);
 		cbxUnit.setPreferredSize(new Dimension(150,50));
 		cbxUnit.setFont(new Font("Verdana", Font.PLAIN, 12));
-		cbxUnit.setLabel("Unit");
+		cbxUnit.setLabeText("Unit");
 
 		
 		inputPanel.add(cbxUnit, "cell 0 2,grow");
