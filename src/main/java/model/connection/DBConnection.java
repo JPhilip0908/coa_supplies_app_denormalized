@@ -8,21 +8,24 @@ public class DBConnection {
 	private  final String PASS="";
 	//private  final String dbConn="jdbc:mysql://localhost:3307/dbcoa";
 	private final String DBNAME="dbcoa";
-	private  String dbHost="localhost";
+	private  String dbHost;
 	private final String DBPORT="3307";
 	private Connection sqlConn;
 	
 	
+	
 	public void connectDB() {
+		
 		try {
 			
 			int rsdb=-1;
 			
 			Class.forName("com.mysql.cj.jdbc.Driver");
 			sqlConn=DriverManager.getConnection("jdbc:mysql://" + dbHost +":" + DBPORT + "/"  ,USER,PASS);
-			Statement statement = sqlConn.createStatement();
-			rsdb = statement.executeUpdate("CREATE DATABASE IF NOT EXISTS "+DBNAME);
-				if(rsdb == 1){
+			try (Statement statement = sqlConn.createStatement()) {
+				rsdb = statement.executeUpdate("CREATE DATABASE IF NOT EXISTS "+DBNAME);
+			}
+			if(rsdb == 1){
 				System.out.println("Database created successfully");
 				}
 				else{

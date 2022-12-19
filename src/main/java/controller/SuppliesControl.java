@@ -9,7 +9,8 @@ import javax.swing.JOptionPane;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.TableModel;
-import model.Item;
+
+import model.Host;
 import model.Supply;
 import model.Transaction;
 import model.connection.DBConnection;
@@ -32,8 +33,12 @@ public class SuppliesControl implements SQLStatements{
 	private InventoryForm frmInventory;
 	private String action;
 	private int diff;
-	public SuppliesControl(List<Supply> supplies, ChosenSuppliesDialog dlgSupplies,InventoryForm frmInventory, String action) {
+	private Host host;
+	
+	public SuppliesControl(Host host,List<Supply> supplies, ChosenSuppliesDialog dlgSupplies,InventoryForm frmInventory, String action) {
+		this.host=host;
 		connect=new DBConnection();
+		connect.setDBHost(this.host.getHost());
 		connect.connectDB();
 		sqlConn=connect.getSQLConn();
 		
@@ -82,7 +87,7 @@ public class SuppliesControl implements SQLStatements{
 			dlgSupplies.getTxtTransID().setText(String.valueOf(transaction.getTransID()+1));
 			
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 
@@ -132,7 +137,7 @@ public class SuppliesControl implements SQLStatements{
 			}
 		}catch(SQLException e) {
 			e.printStackTrace();
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 		
 	}
@@ -196,8 +201,7 @@ public class SuppliesControl implements SQLStatements{
 			
 			
 		}catch(SQLException e) {
-			e.printStackTrace();
-			//JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	private void getData(int row) {
@@ -219,7 +223,7 @@ public class SuppliesControl implements SQLStatements{
 		if (action.equals("Add")){
 			
 			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);
+			TransactionControl transControl=new TransactionControl(host,supply,dlgTransaction,action);
 			System.out.println(action);
 			dlgTransaction.setVisible(true);
 			
@@ -227,7 +231,7 @@ public class SuppliesControl implements SQLStatements{
 		else if(action.equals("Consume")){
 			 
 			TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-			TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);
+			TransactionControl transControl=new TransactionControl(host,supply,dlgTransaction,action);
 			System.out.println(action);
 			
 			dlgTransaction.setVisible(true);

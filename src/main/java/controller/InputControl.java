@@ -8,7 +8,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
-import model.Item;
+
+import model.Host;
 import model.Supply;
 import model.connection.DBConnection;
 import model.interfaces.SQLStatements;
@@ -25,10 +26,13 @@ public class InputControl implements SQLStatements {
 	private PreparedStatement pst;
 	private ResultSet rs;
 	private int quantity;
+	private Host host;
 	
-	public InputControl(Supply supply, InventoryInputDialog dlgInventoryInput){
+	public InputControl(Host host,Supply supply, InventoryInputDialog dlgInventoryInput){
 		
+		this.host=host;
 		connect=new DBConnection();
+		connect.setDBHost(host.getHost());
 		connect.connectDB();
 		sqlConn=connect.getSQLConn();
 		
@@ -75,7 +79,7 @@ public class InputControl implements SQLStatements {
 			dlgInventoryInput.getTxtID().setText(String.valueOf(supply.getItemNo()+1));
 			
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	
@@ -110,7 +114,7 @@ public class InputControl implements SQLStatements {
 				}
 			}
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	
@@ -136,7 +140,7 @@ public class InputControl implements SQLStatements {
 			}
 		}
 		catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	
@@ -164,7 +168,7 @@ public class InputControl implements SQLStatements {
 				
 			}
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	

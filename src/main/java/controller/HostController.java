@@ -19,8 +19,10 @@ import javax.swing.JOptionPane;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonIOException;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 
 import model.Host;
 import model.Supply;
@@ -55,7 +57,8 @@ public class HostController {
 		host.setHost(dlgHost.getCbxHost().getSelectedItem().toString());
 		Supply supply=new Supply();
 		 InventoryForm frmInventory=new InventoryForm();
-		 InventoryControl inventoryController=new InventoryControl(host.getHost(),supply,frmInventory);
+	
+		InventoryControl inventoryController=new InventoryControl(host,supply,frmInventory);
 		 frmInventory.setVisible(true);
 		 dlgHost.dispose();
 		
@@ -76,25 +79,33 @@ public class HostController {
 	
 	@SuppressWarnings("unchecked")
 	private List<String> getHost() {
-		String host="";
+		
 		hosts=new ArrayList<>();
 		
 		
 		try {
 		String source=getFolderPath("hosts")+"\\hosts.json";
-		
-		JsonElement fileElement=JsonParser.parseReader(new FileReader(source));
-		JsonObject fileObject=fileElement.getAsJsonObject();
-		
-		JsonArray hostArray=fileObject.get("host").getAsJsonArray();
-		
-		Gson g=new Gson();
-		hosts=g.fromJson(hostArray,ArrayList.class);
-		
-		
-		}catch(IOException | URISyntaxException e) {
-			JOptionPane.showMessageDialog(null, e,"", JOptionPane.ERROR_MESSAGE);
+		try (FileReader reader = new FileReader(source)) {
+			JsonElement fileElement=JsonParser.parseReader(reader);
+			JsonObject fileObject=fileElement.getAsJsonObject();
+			
+			JsonArray hostArray=fileObject.get("host").getAsJsonArray();
+			
+			Gson g=new Gson();
+			hosts=g.fromJson(hostArray,ArrayList.class);
+		} catch (JsonIOException | JsonSyntaxException e) {
+			
+			JOptionPane.showMessageDialog(null, e,"JSONIO/JsonSyntax Error", JOptionPane.ERROR_MESSAGE);
 		}
+		
+		
+		}catch(IOException e) {
+			JOptionPane.showMessageDialog(null, e,"IO Error", JOptionPane.ERROR_MESSAGE);
+		} catch (URISyntaxException e1) {
+			JOptionPane.showMessageDialog(null, e1,"URI Error", JOptionPane.ERROR_MESSAGE);
+		}
+		
+		
 		return hosts;
 	}
 	

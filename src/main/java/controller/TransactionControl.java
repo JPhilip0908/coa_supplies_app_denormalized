@@ -10,15 +10,12 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import javax.swing.JOptionPane;
-import javax.swing.RowFilter;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableModel;
-import javax.swing.table.TableRowSorter;
-
+import model.Host;
 import model.Item;
 import model.Supply;
 import model.connection.DBConnection;
@@ -41,10 +38,12 @@ public class TransactionControl implements SQLStatements {
 	private ChosenSuppliesDialog dlgSupplies;
 	private String action;
 	private List<Supply> supplies;
+	private Host host;
 	
-	public TransactionControl(Supply supply,TransactionDialog dlgTransaction,String action) {
-		
+	public TransactionControl(Host host,Supply supply,TransactionDialog dlgTransaction,String action) {
+		this.host=host;
 		connect=new DBConnection();
+		connect.setDBHost(this.host.getHost());
 		connect.connectDB();
 		sqlConn=connect.getSQLConn();
 		
@@ -66,7 +65,7 @@ public class TransactionControl implements SQLStatements {
 	private void showSuppliesDialog() {
 		supplies=getTableData();
 		dlgSupplies=new ChosenSuppliesDialog(dlgTransaction);
-		SuppliesControl suppliesControl=new SuppliesControl(supplies,dlgSupplies,dlgTransaction.getFrmInventory(),action);
+		SuppliesControl suppliesControl=new SuppliesControl(host,supplies,dlgSupplies,dlgTransaction.getFrmInventory(),action);
 		System.out.println(action);
 		if(action.equals("Add")) dlgSupplies.getBtnAdd().setText("Approve");
 		else dlgSupplies.getBtnAdd().setText("Request");
@@ -99,7 +98,7 @@ public class TransactionControl implements SQLStatements {
 				
 				}
 			}catch(SQLException e) {
-				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 			}
 			refreshTableData();
 		}
@@ -140,7 +139,7 @@ public class TransactionControl implements SQLStatements {
 					
 				}
 			}catch(SQLException e) {
-				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 			}
 		}
 		

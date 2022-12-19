@@ -20,7 +20,7 @@ public class QuarterlyReport <T> {
 	private T secondQtrConsumed;
 	private T thirdQtrConsumed;
 	private T fourthQtrConsumed;
-	private T remainingQuantity;
+
 	
 	@Setter(AccessLevel.NONE)
 	@Getter(AccessLevel.NONE)
@@ -43,7 +43,7 @@ public class QuarterlyReport <T> {
 		this.secondQtrConsumed=secondQtrConsumed;
 		this.thirdQtrConsumed=thirdQtrConsumed;
 		this.fourthQtrConsumed=fourthQtrConsumed;
-		this.remainingQuantity=remainingQuantity;
+		
 	}
 	
 	public QuarterlyReport(int itemNo, String itemName, String unit,T firstQtrAdded,T secondQtrAdded,T thirdQtrAdded,T fourthQtrAdded,
@@ -59,7 +59,7 @@ public class QuarterlyReport <T> {
 		this.secondQtrConsumed=secondQtrConsumed;
 		this.thirdQtrConsumed=thirdQtrConsumed;
 		this.fourthQtrConsumed=fourthQtrConsumed;
-		this.remainingQuantity=remainingQuantity;
+		
 	}
 	
 	public int getItemNo() {

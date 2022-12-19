@@ -5,7 +5,6 @@ import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -74,12 +73,14 @@ public class InventoryControl implements SQLStatements{
 	private JFileChooser fileChooser;
 	private Thread thread;
 	private String path,savePath;
+	
 	File file;
 	
-	public InventoryControl(String host, Supply supply, InventoryForm frmInventory) {
+	public InventoryControl(Host host, Supply supply, InventoryForm frmInventory) {
+		this.host=host;
 		connect=new DBConnection();
 		
-		connect.setDBHost(host);
+		connect.setDBHost(this.host.getHost());
 		
 		connect.connectDB();
 		
@@ -158,7 +159,7 @@ public class InventoryControl implements SQLStatements{
 			}
 				
 			} catch (IOException e) {
-				JOptionPane.showMessageDialog(null, e,"", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"IO Error", JOptionPane.ERROR_MESSAGE);
 			}
 	}
 	private void showBackupFileChooser() {
@@ -169,6 +170,7 @@ public class InventoryControl implements SQLStatements{
 		int click =fileChooser.showSaveDialog(frmInventory);
 		
 		if(click==JFileChooser.APPROVE_OPTION) {
+			
 			file=fileChooser.getSelectedFile();
 			savePath=file.getParent();
 			savePath=toNameFile(savePath);
@@ -181,20 +183,20 @@ public class InventoryControl implements SQLStatements{
 	private void showRequestTransactionDialog() {
 		action="Consume";
 		TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-		TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);	
+		TransactionControl transControl=new TransactionControl(host,supply,dlgTransaction,action);	
 	
 		dlgTransaction.setVisible(true);
 	}
 	private void showAddTransactionDialog() {
 		action="Add";
 		TransactionDialog dlgTransaction=new TransactionDialog(frmInventory); 
-		TransactionControl transControl=new TransactionControl(supply,dlgTransaction,action);		
+		TransactionControl transControl=new TransactionControl(host,supply,dlgTransaction,action);		
 		dlgTransaction.setVisible(true);
 		
 	}
 	private void showUpdateDialog() {
 		dlgInventoryInput=new InventoryInputDialog(frmInventory);
-		inputController=new InputControl(supply,dlgInventoryInput);
+		inputController=new InputControl(host,supply,dlgInventoryInput);
 		populate();
 		dlgInventoryInput.getTxtID().setText(String.valueOf(supply.getItemNo()));
 		dlgInventoryInput.getTxtItem().setText(supply.getItemName());
@@ -209,7 +211,7 @@ public class InventoryControl implements SQLStatements{
 	private void showInputDialog() {
 		
 		dlgInventoryInput=new InventoryInputDialog(frmInventory);
-		inputController=new InputControl(supply,dlgInventoryInput);
+		inputController=new InputControl(host,supply,dlgInventoryInput);
 		populate();
 		dlgInventoryInput.getTxtAdded().setEnabled(false);
 		dlgInventoryInput.getTxtConsumed().setEnabled(false);
@@ -240,8 +242,10 @@ public class InventoryControl implements SQLStatements{
 				
 				
 			}
-		}catch(SQLException | NullPointerException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);	
+		}catch(SQLException e) {
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);	
+		}catch(NullPointerException e) {
+			JOptionPane.showMessageDialog(null, e,"NullPointer Error",JOptionPane.ERROR_MESSAGE);	
 		}
 	}
 	
@@ -265,7 +269,7 @@ public class InventoryControl implements SQLStatements{
 				
 			}
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"", JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error", JOptionPane.ERROR_MESSAGE);
 		}
 	}
 	
@@ -299,7 +303,7 @@ public class InventoryControl implements SQLStatements{
 				
 			}
 			catch(SQLException e) {
-				JOptionPane.showMessageDialog(null, e,"", JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"SQL Error", JOptionPane.ERROR_MESSAGE);
 			}
 		}
 	}
@@ -362,8 +366,13 @@ public class InventoryControl implements SQLStatements{
 			generateInventoryLog(transactions);
 		}
 			
-		} catch (SQLException|FileNotFoundException |JRException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+		} catch (SQLException e) {
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
+		} catch (FileNotFoundException e) {
+			JOptionPane.showMessageDialog(null, e,"FileNotFound Error",JOptionPane.ERROR_MESSAGE);
+			
+		} catch (JRException e) {
+			JOptionPane.showMessageDialog(null, e,"JasperReport Error",JOptionPane.ERROR_MESSAGE);
 		}
 		
 	}
@@ -381,15 +390,21 @@ public class InventoryControl implements SQLStatements{
 	
 			//InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryLogs.jrxml");
 			
-			InputStream input=getClass().getResourceAsStream("/reports/InventoryLogs.jrxml");
+			try (InputStream input = getClass().getResourceAsStream("/reports/InventoryLogs.jrxml")) {
+				JasperDesign jDesign=JRXmlLoader.load(input);
+				
+				JasperReport jReport=JasperCompileManager.compileReport(jDesign);
+				
+				JasperPrint jPrint=JasperFillManager.fillReport(jReport, parameters,new JREmptyDataSource());
+				
+				JasperViewer.viewReport(jPrint,false);
+			} catch (FileNotFoundException e) {
+				JOptionPane.showMessageDialog(null, e,"FileNotFound Error",JOptionPane.ERROR_MESSAGE);
+			} catch (IOException e) {
+				JOptionPane.showMessageDialog(null, e,"IO Error",JOptionPane.ERROR_MESSAGE);
+			}
 			
-			JasperDesign jDesign=JRXmlLoader.load(input);
 			
-			JasperReport jReport=JasperCompileManager.compileReport(jDesign);
-			
-			JasperPrint jPrint=JasperFillManager.fillReport(jReport, parameters,new JREmptyDataSource());
-			
-			JasperViewer.viewReport(jPrint,false);
 	}
 	
 
@@ -482,10 +497,12 @@ public class InventoryControl implements SQLStatements{
 		
 		try {
 			generateInventoryReport(quarterlyReports);
-		} catch (FileNotFoundException | JRException e) {
-				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+		} catch (FileNotFoundException  e) {
+				JOptionPane.showMessageDialog(null, e,"FileNotFound Error",JOptionPane.ERROR_MESSAGE);
 			
 		
+		} catch (JRException e) {
+			JOptionPane.showMessageDialog(null, e,"JRException Error",JOptionPane.ERROR_MESSAGE);
 		} 
 		
 	}
@@ -504,15 +521,21 @@ public class InventoryControl implements SQLStatements{
 	
 		//	InputStream input=new FileInputStream(new File("").getAbsolutePath()+"\\src\\main\\resources\\reports\\InventoryReports.jrxml");
 			
-			InputStream input=getClass().getResourceAsStream("/reports/InventoryReports.jrxml");
+			try (InputStream input = getClass().getResourceAsStream("/reports/InventoryReports.jrxml")) {
+				JasperDesign jDesign=JRXmlLoader.load(input);
+				
+				JasperReport jReport=JasperCompileManager.compileReport(jDesign);
+				
+				JasperPrint jPrint=JasperFillManager.fillReport(jReport, parameters,new JREmptyDataSource());
+				
+				JasperViewer.viewReport(jPrint,false);
+			} catch (FileNotFoundException e) {
+				JOptionPane.showMessageDialog(null, e,"FileNotFound Error",JOptionPane.ERROR_MESSAGE);
+			} catch (IOException e) {
+				JOptionPane.showMessageDialog(null, e,"IO Error",JOptionPane.ERROR_MESSAGE);
+			}
 			
-			JasperDesign jDesign=JRXmlLoader.load(input);
 			
-			JasperReport jReport=JasperCompileManager.compileReport(jDesign);
-			
-			JasperPrint jPrint=JasperFillManager.fillReport(jReport, parameters,new JREmptyDataSource());
-			
-			JasperViewer.viewReport(jPrint,false);
 	}
 	
 	
@@ -531,7 +554,7 @@ public class InventoryControl implements SQLStatements{
 				}
 			
 			}catch(SQLException e) {
-				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 			}
 		return transactions;
 			
@@ -552,7 +575,7 @@ public class InventoryControl implements SQLStatements{
 			
 			
 		}catch(SQLException e) {
-			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+			JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 		}
 		return supplies;
 	
@@ -593,10 +616,14 @@ public class InventoryControl implements SQLStatements{
 						JOptionPane.showMessageDialog(frmInventory, "Backup Error!", "", JOptionPane.ERROR_MESSAGE);
 						;
 					}
-				}catch(IOException | InterruptedException | URISyntaxException e) {
-					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
+				}catch(IOException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "IO Error", JOptionPane.ERROR_MESSAGE);
 					
 					
+				} catch (InterruptedException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "Interruption Error", JOptionPane.ERROR_MESSAGE);
+				} catch (URISyntaxException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "URISyntax Error", JOptionPane.ERROR_MESSAGE);
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
@@ -671,6 +698,12 @@ public class InventoryControl implements SQLStatements{
 					while ( (msg = br.readLine()) != null)
 					System.out.println(msg);
 					
+					try {
+						br.close();
+					} catch (IOException e) {
+						
+						JOptionPane.showMessageDialog(null, e,"IO Error",JOptionPane.ERROR_MESSAGE);
+					}
 					
 					int processComplete = runtimeProcess.waitFor();
 					if (processComplete == 0) {
@@ -693,6 +726,11 @@ public class InventoryControl implements SQLStatements{
 					JOptionPane.showMessageDialog(frmInventory, msgex, "", JOptionPane.ERROR_MESSAGE);
 					System.out.println("----ERROR----");
 					
+					try {
+						brm.close();
+					} catch (IOException e) {
+						JOptionPane.showMessageDialog(null, e,"IO Error",JOptionPane.ERROR_MESSAGE);
+					}
 					}
 					
 					
@@ -702,11 +740,14 @@ public class InventoryControl implements SQLStatements{
 						
 					
 				
-				}catch(IOException | InterruptedException | URISyntaxException e) {
-					JOptionPane.showMessageDialog(frmInventory, e, "", JOptionPane.ERROR_MESSAGE);
+				}catch(IOException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "IO Error", JOptionPane.ERROR_MESSAGE);
 					
 					
-					
+				} catch (InterruptedException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "Interruption Error", JOptionPane.ERROR_MESSAGE);
+				} catch (URISyntaxException e) {
+					JOptionPane.showMessageDialog(frmInventory, e, "URISyntax Error", JOptionPane.ERROR_MESSAGE);
 				}
 				File fileDB=new File("db.sql");
 				fileDB.delete();
@@ -737,7 +778,7 @@ public class InventoryControl implements SQLStatements{
 			 
 			 
 		 }catch(SQLException e) {
-				JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, e,"SQL Error",JOptionPane.ERROR_MESSAGE);
 			}
 	 }
 	 //https://stackoverflow.com/questions/11012819/how-can-i-access-a-folder-inside-of-a-resource-folder-from-inside-my-jar-file
