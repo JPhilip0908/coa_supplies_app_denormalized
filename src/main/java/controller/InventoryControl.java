@@ -251,7 +251,8 @@ public class InventoryControl implements SQLStatements{
 	
 	//get selected data from table
 	private void getTableData() {
-		int row=frmInventory.getTablePanel().getTable().getSelectedRow();
+		
+		int row=frmInventory.getTablePanel().getTable().convertRowIndexToModel(frmInventory.getTablePanel().getTable().getSelectedRow());
 		
 		try {
 			supply.setItemNo(Integer.parseInt(frmInventory.getTableModel().getValueAt(row, 0).toString()));
@@ -311,7 +312,7 @@ public class InventoryControl implements SQLStatements{
 	private void refreshTableData() {
 		
 		try {
-			pst=sqlConn.prepareStatement(CON_TBLSUPPLIES);
+			pst=sqlConn.prepareStatement(CON_TBLSUPPLIES_SORTEDBY_ITEMID);
 			rs=pst.executeQuery();
 			frmInventory.getTableModel().setRowCount(0);
 			while(rs.next()) {
@@ -320,6 +321,7 @@ public class InventoryControl implements SQLStatements{
 				
 				
 			}
+			frmInventory.getTablePanel().getTable().repaint();
 		}catch(SQLException e) {
 			JOptionPane.showMessageDialog(null, e,"",JOptionPane.ERROR_MESSAGE);
 		}
@@ -709,7 +711,9 @@ public class InventoryControl implements SQLStatements{
 					if (processComplete == 0) {
 						System.out.println("Restore Complete!");
 						JOptionPane.showMessageDialog(frmInventory, "Restore Complete!","Restore",JOptionPane.INFORMATION_MESSAGE);
-						displayTable();
+						
+						refreshTableData();
+						
 						
 						
 					}

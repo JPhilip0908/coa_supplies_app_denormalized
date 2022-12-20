@@ -4,6 +4,8 @@ public interface SQLStatements {
 
 	String CON_TBLSUPPLIES="SELECT * FROM tbl_supplies";
 	
+	String CON_TBLSUPPLIES_SORTEDBY_ITEMID="SELECT * FROM tbl_supplies ORDER BY item_id ASC";
+	
 	String CON_TBLUNIT="SELECT * FROM tbl_unit";
 	
 	String SEARCH_ITEM="SELECT * FROM tbl_supplies where item_id=?";

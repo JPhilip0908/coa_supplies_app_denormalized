@@ -11,6 +11,9 @@ import javax.swing.SwingConstants;
 import javax.swing.border.MatteBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
+import javax.swing.table.TableRowSorter;
+
 import javaswingdev.SimpleTitleBar;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
@@ -151,6 +154,22 @@ public class InventoryForm extends JFrame implements GUIMethod {
 			/**
 			 * 
 			 */
+			  @Override
+	            public Class<?> getColumnClass(int colIndex) {
+				  switch(colIndex) {
+			        case 0:
+			        	return Integer.class;
+			        case 3:
+			        	return Integer.class;	
+			        case 4:
+			        	return Integer.class;
+			        case 5:
+			        	return Integer.class;
+			        default:
+			        	return super.getClass();
+			        	
+			        }
+			  }
 			private static final long serialVersionUID = 1L;
 			
 			boolean[] editable=new boolean[] {
@@ -164,7 +183,7 @@ public class InventoryForm extends JFrame implements GUIMethod {
 		tablePanel.getTable().setModel(tableModel);
 		tablePanel.getTable().getColumnModel().getColumn(0).setPreferredWidth(50);	
 		tablePanel.getTable().getColumnModel().getColumn(1).setPreferredWidth(300);	
-		
+		tablePanel.getTable().setRowSorter(new TableRowSorter<TableModel>(tablePanel.getTable().getModel()));
 		
 		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
 		alignment[0]=new DefaultTableCellRenderer();

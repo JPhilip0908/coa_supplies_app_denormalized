@@ -53,7 +53,7 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 		setSize(700,500);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.X_AXIS));
-		
+		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
 	}
 
 	@Override

@@ -53,7 +53,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.X_AXIS));
 		getContentPane().setBackground(new Color(255, 255, 255));
-		
+		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
 		
 	}
 

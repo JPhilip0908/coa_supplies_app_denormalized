@@ -50,7 +50,10 @@ public class TablePanel extends JPanel implements GUIMethod {
 				private static final long serialVersionUID = 1L;
 		      
 			public Component prepareRenderer(TableCellRenderer renderer,int row,int column) {
-				Component comp=super.prepareRenderer(renderer, row, column);
+				Component comp=null;
+				try {
+				comp=super.prepareRenderer(renderer, row, column);
+				
 				Color alternateColor =new Color(160,160,160);
 				Color whiteColor=Color.WHITE;
 				
@@ -62,18 +65,20 @@ public class TablePanel extends JPanel implements GUIMethod {
 					
 					bg=null;
 				}
+				}catch(NullPointerException e) {table.invalidate();}
 				return comp;
+				
 			}
 			
-			 public void changeSelection(final int row, final int column, boolean toggle, boolean extend)
-	            {
-	                super.changeSelection(row, column, toggle, extend);
-	                table.editCellAt(row, 0);
-	                table.transferFocus();
-	                table.setSurrendersFocusOnKeystroke(true);
-	           //     table.getEditorComponent().requestFocus();
-	                
-	            }
+//			 public void changeSelection(final int row, final int column, boolean toggle, boolean extend)
+//	            {
+//	                super.changeSelection(row, column, toggle, extend);
+//	                table.editCellAt(row, 0);
+//	                table.transferFocus();
+//	                table.setSurrendersFocusOnKeystroke(true);
+//	           //     table.getEditorComponent().requestFocus();
+//	                
+//	            }
 			
 		};
 		table.setPreferredScrollableViewportSize(new Dimension(0, 0));
@@ -84,8 +89,6 @@ public class TablePanel extends JPanel implements GUIMethod {
 		table.setSelectionBackground(new Color(0,0,128));
 		table.setOpaque(false);
 		table.setBorder(new EmptyBorder(0,0,0,0));
-		table.setBackground(Color.GRAY);
-		table.setBorder(null);
 		table.setShowGrid(false);
 		table.setRowHeight(20);
 		table.setRowMargin(0);

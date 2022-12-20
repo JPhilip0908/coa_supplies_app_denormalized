@@ -14,7 +14,17 @@ public class CustomTableModel extends DefaultTableModel{
 	}
 	
 	public Class<?> getColumnClass(int colIndex) {
-        return colIndex==0? Boolean.class:super.getClass();
+        switch(colIndex) {
+        case 0:
+        	return Boolean.class;
+        case 1:
+        	return Integer.class;	
+        case 4:
+        	return Integer.class;
+        default:
+        	return super.getClass();
+        	
+        }
         
     }
 	
