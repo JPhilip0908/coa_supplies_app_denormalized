@@ -1,25 +1,26 @@
 package view;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Image;
+import java.awt.Toolkit;
+
+import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
+import javax.swing.JTable;
 import javax.swing.SwingConstants;
-import javax.swing.border.MatteBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
-import javaswingdev.SimpleTitleBar;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.panels.TablePanel;
-import javax.swing.JTable;
 
 
 
@@ -27,7 +28,6 @@ import javax.swing.JTable;
 public class InventoryForm extends JFrame implements GUIMethod {
 	
 	private MigLayout layout;
-	private SimpleTitleBar titleBar;
 	private JPanel panel,buttonPanel;
 	private DefaultTableModel tableModel;
 	private TablePanel tablePanel;
@@ -42,7 +42,7 @@ public class InventoryForm extends JFrame implements GUIMethod {
 	
 		init();
 		initComponents();
-		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
+		
 		
 	
 	}
@@ -50,8 +50,10 @@ public class InventoryForm extends JFrame implements GUIMethod {
 	public void init() {
 		
 		
-		setUndecorated(true);
+		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setPreferredSize(new Dimension(850,500));
+		Image icon = Toolkit.getDefaultToolkit().getImage(getClass().getResource("/icons/office-supplies.ico"));
+		setIconImage(icon);
 		pack(); 
 		setLocationRelativeTo(null);
 		
@@ -63,14 +65,11 @@ public class InventoryForm extends JFrame implements GUIMethod {
 
 	
 	public void initComponents() {
+		
 		getContentPane().setLayout(new MigLayout("fillx", "0[grow,fill]0", "0[fill]0[grow,fill]0"));
 		layout=new MigLayout("fillx", "[fill]", "[fill][fill][fill]");
 		
-		titleBar=new SimpleTitleBar();
-		titleBar.setBackground(new Color(0, 81, 181));
-		getContentPane().add(titleBar, "cell 0 0, height 30!,width 100%");
-		titleBar.init(this);
-		
+	
 		panel = new JPanel();
 		
 		panel.setLayout(layout);

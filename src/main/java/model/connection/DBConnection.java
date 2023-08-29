@@ -9,11 +9,9 @@ public class DBConnection {
 	//private  final String dbConn="jdbc:mysql://localhost:3307/dbcoa";
 	private final String DBNAME="dbcoa";
 	private  String dbHost;
-	private final String DBPORT="3307";
+	private final String DBPORT="3306";
 	private Connection sqlConn;
-	
-	
-	
+
 	public void connectDB() {
 		
 		try {
