@@ -1,17 +1,13 @@
 package view.components;
 
 import javax.swing.JPanel;
-
-import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
-
 import java.awt.Image;
-
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import java.awt.Color;
 
-public class FormHeader extends JPanel implements GUIMethod {
+public class FormHeader extends JPanel{
 
 	private MigLayout layout;
 	private JButton btnExit;

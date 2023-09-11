@@ -5,7 +5,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.MatteBorder;
 import javax.swing.table.*;
-import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.MainView;
 import view.buttons.CustomButton;
@@ -16,7 +15,7 @@ import view.functions.DragListener;
 import view.functions.HintTextField;
 import view.scrollbar.ScrollBarCustom;
 
-public class TransactionDialog extends JDialog implements GUIMethod {
+public class TransactionDialog extends JDialog{
 	
 	/**
 	 * 
@@ -34,7 +33,10 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 	private JTable table;
 	private DragListener drag;
 	
-
+	public TransactionDialog() {
+		init();
+		initComponents();
+	}
 	public TransactionDialog( MainView frmInventory) {
 		
 		this.frmInventory=frmInventory;
@@ -44,9 +46,13 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 		initComponents();
 		
 	}
+	
+	public static void main(String[] args) {
+		new TransactionDialog().setVisible(true);
+	}
 
 	
-	@Override
+
 	public void init() {
 		drag=new DragListener();
 		addMouseListener(drag);
@@ -59,7 +65,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
 	}
 
-	@Override
+
 	public void initComponents() {
 		layout=new MigLayout("fillx", "0[grow]0", "0[][center][]");
 		
@@ -97,7 +103,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 		scrollPane.setHorizontalScrollBar(scrollH);
 		
 		tableModel=new CustomTableModel(new Object[][] {},new Object [] {"","No",
-				"Item", "Unit", "Remaining Quantity"});
+				"Item", "Description", "Unit", "Remaining Quantity"});
 		tablePanel.setLayout(new BoxLayout(tablePanel, BoxLayout.X_AXIS));
 		
 		table = new JTable(tableModel) {
@@ -125,7 +131,8 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 		
 		table.getColumnModel().getColumn(0).setPreferredWidth(100);	
 		table.getColumnModel().getColumn(1).setPreferredWidth(50);	
-		table.getColumnModel().getColumn(2).setPreferredWidth(300);	
+		table.getColumnModel().getColumn(2).setPreferredWidth(150);	
+		table.getColumnModel().getColumn(3).setPreferredWidth(150);	
 		
 		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
 		alignment[0]=new DefaultTableCellRenderer();

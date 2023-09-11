@@ -1,8 +1,6 @@
 package main;
 
 import connection.DBConnection;
-import controller.HostController;
-import view.HostDialog;
 
 
 public class Main {

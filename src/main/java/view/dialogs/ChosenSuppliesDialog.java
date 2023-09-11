@@ -6,7 +6,6 @@ import javax.swing.border.MatteBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
-import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
@@ -15,7 +14,7 @@ import view.datechooser.DateChooser;
 import view.functions.DragListener;
 
 
-public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
+public class ChosenSuppliesDialog extends JDialog{
 	
 	/**
 	 * 
@@ -33,6 +32,7 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 	private DateChooser dateChooser;
 	private DragListener drag;
 	private JTextField txtTransID;
+	
 	public ChosenSuppliesDialog(TransactionDialog dlgTransaction) {
 		
 		this.dlgTransaction=dlgTransaction;
@@ -43,7 +43,7 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 
 	
 
-	@Override
+
 	public void init() {
 		drag=new DragListener();
 		addMouseListener(drag);
@@ -56,7 +56,6 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 		getRootPane().setBorder(new MatteBorder(1,1,1,1,new Color(0,81,181)));
 	}
 
-	@Override
 	public void initComponents() {
 		layout=new MigLayout("fillx", "0[grow]0", "0[][center][]");
 		
@@ -122,14 +121,14 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 		
 		
 		tableModel=new DefaultTableModel(new Object[][] {},new Object [] {"No",
-				"Item", "Unit", "Quantity"}) {
+				"Item", "Description", "Unit", "Quantity"}) {
 			
 			/**
 					 * 
 					 */
 					private static final long serialVersionUID = 1L;
 			public Class<?> getColumnClass(int colIndex) {
-		        return colIndex==3? Integer.class:super.getClass();
+		        return colIndex==4? Integer.class:super.getClass();
 		        
 		    }
 			
@@ -145,9 +144,10 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 		
 		tablePanel.getTable().setModel(tableModel);
 		tablePanel.getTable().getColumnModel().getColumn(0).setPreferredWidth(50);	
-		tablePanel.getTable().getColumnModel().getColumn(1).setPreferredWidth(350);	
-		tablePanel.getTable().getColumnModel().getColumn(2).setPreferredWidth(100);
-		tablePanel.getTable().getColumnModel().getColumn(3).setPreferredWidth(150);	
+		tablePanel.getTable().getColumnModel().getColumn(1).setPreferredWidth(200);	
+		tablePanel.getTable().getColumnModel().getColumn(2).setPreferredWidth(200);
+		tablePanel.getTable().getColumnModel().getColumn(3).setPreferredWidth(100);	
+		tablePanel.getTable().getColumnModel().getColumn(4).setPreferredWidth(100);	
 		
 		
 		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
@@ -240,10 +240,5 @@ public class ChosenSuppliesDialog extends JDialog implements GUIMethod {
 	public void setDateChooser(DateChooser dateChooser) {
 		this.dateChooser = dateChooser;
 	}
-
-
-
 	
-	
-
 }

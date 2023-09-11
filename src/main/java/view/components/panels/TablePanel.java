@@ -2,15 +2,13 @@ package view.components.panels;
 
 
 import javax.swing.table.*;
-
-import model.interfaces.GUIMethod;
 import view.scrollbar.ScrollBarCustom;
 import javax.swing.*;
 import java.awt.*;
 import javax.swing.border.*;
 import net.miginfocom.swing.MigLayout;
 
-public class TablePanel extends JPanel implements GUIMethod {
+public class TablePanel extends JPanel {
 	
 
 	private static final long serialVersionUID = 1L;

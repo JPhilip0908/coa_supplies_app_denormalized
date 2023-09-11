@@ -15,7 +15,7 @@ import view.MainView;
 
 public class SupplyController {
 
-	
+
 	private DBConnection connection;
 	private PreparedStatement preparedStatement;
 	private ResultSet result;
@@ -23,32 +23,39 @@ public class SupplyController {
 	private Supply supply;
 	private Transaction transaction;
 	private TransactionType transactionType;
-	
-	
+
+
 	public SupplyController(DBConnection connection,MainView mainView) {
 		this.connection=connection;
 		this.mainView=mainView;
-	
-	
-	
+
+
+
 	}
-	
+
 	public void displaySupplies() {
-		
 		try {
 			preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.VIEW_SUPPLIES);
 			result=preparedStatement.executeQuery();
-			
+
+
+			mainView.getTableModel().setRowCount(0);
 			while(result.next()) {
-				mainView.getTableModel().setRowCount(0);
-				
+				mainView.getTableModel().addColumn(new Object[]{
+						result.getInt("supply_id"),
+						result.getString("name"),
+						result.getString("description"),
+						result.getString("unit"),
+						result.getInt("quantity"),
+						result.getInt("consumed")
+
+				});
+
+
 			}
-		}catch(SQLException ex) {
+		}catch(SQLException | NullPointerException ex) {
 			JOptionPane.showMessageDialog(mainView,ex.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
 		}
-		
-	
-	
-	
-	
+	}
 }
+

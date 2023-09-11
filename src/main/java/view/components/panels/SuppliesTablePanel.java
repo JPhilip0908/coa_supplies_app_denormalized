@@ -2,14 +2,12 @@ package view.components.panels;
 
 
 import javax.swing.table.*;
-
-import model.interfaces.GUIMethod;
 import view.scrollbar.ScrollBarCustom;
 import javax.swing.*;
 import java.awt.*;
 import javax.swing.border.*;
 
-public class SuppliesTablePanel extends JPanel implements GUIMethod {
+public class SuppliesTablePanel extends JPanel{
 	
 
 	private static final long serialVersionUID = 1L;

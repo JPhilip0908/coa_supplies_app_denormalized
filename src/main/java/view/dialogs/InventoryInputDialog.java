@@ -4,9 +4,7 @@ import javax.swing.*;
 import javax.swing.border.MatteBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
-
 import view.combobox.*;
-import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.MainView;
 import view.buttons.CustomButton;
@@ -17,7 +15,7 @@ import view.functions.DragListener;
 import java.awt.*;
 import javax.swing.border.EmptyBorder;
 
-public class InventoryInputDialog extends JDialog implements GUIMethod {
+public class InventoryInputDialog extends JDialog{
 	
 	private MigLayout layout;
 	private JPanel panel;
@@ -42,7 +40,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 	}
 	
 
-	@Override
+
 	public void init() {
 		drag=new DragListener();
 		addMouseListener(drag);
@@ -57,7 +55,7 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 		
 	}
 
-	@Override
+
 	public void initComponents() {
 		layout=new MigLayout("fillx", "0[]0", "0[]0[]0[grow]0");
 		
