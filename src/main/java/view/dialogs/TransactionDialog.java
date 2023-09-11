@@ -7,7 +7,7 @@ import javax.swing.border.MatteBorder;
 import javax.swing.table.*;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
-import view.InventoryForm;
+import view.MainView;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
 import view.components.SelectAllHeader;
@@ -25,7 +25,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 	private JPanel panel, buttonPanel,tablePanel,searchPanel;
 	private MigLayout layout;
 	private FormHeader header;
-	private InventoryForm frmInventory;
+	private MainView frmInventory;
 	private DefaultTableModel tableModel,inventoryTableModel;
 	private CustomButton btnChoose;
 	private HintTextField txtSearch;
@@ -35,7 +35,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 	private DragListener drag;
 	
 
-	public TransactionDialog( InventoryForm frmInventory) {
+	public TransactionDialog( MainView frmInventory) {
 		
 		this.frmInventory=frmInventory;
 		this.inventoryTableModel=frmInventory.getTableModel();
@@ -240,7 +240,7 @@ public class TransactionDialog extends JDialog implements GUIMethod {
 
 	
 	
-	public InventoryForm getFrmInventory() {
+	public MainView getFrmInventory() {
 		return frmInventory;
 	}
 

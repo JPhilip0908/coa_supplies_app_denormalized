@@ -8,7 +8,7 @@ import javax.swing.table.DefaultTableModel;
 import view.combobox.*;
 import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
-import view.InventoryForm;
+import view.MainView;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
 import view.functions.DigitOnlyFormat;
@@ -27,12 +27,12 @@ public class InventoryInputDialog extends JDialog implements GUIMethod {
 	private CustomComboBox<String> cbxUnit;
 	private DefaultComboBoxModel<String> cbxMUnit;
 	private CustomButton btnSave;
-	private InventoryForm frmInventory;
+	private MainView frmInventory;
 	private DefaultTableModel tableModel;
 	private String action;
 	private DragListener drag;
 	
-	public InventoryInputDialog(InventoryForm frmInventory) {
+	public InventoryInputDialog(MainView frmInventory) {
 		this.frmInventory=frmInventory;
 		this.tableModel=frmInventory.getTableModel();
 		

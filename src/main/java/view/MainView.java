@@ -17,7 +17,6 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
-import model.interfaces.GUIMethod;
 import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.panels.TablePanel;
@@ -25,7 +24,7 @@ import view.components.panels.TablePanel;
 
 
 
-public class InventoryForm extends JFrame implements GUIMethod {
+public class MainView extends JFrame {
 	
 	private MigLayout layout;
 	private JPanel panel,buttonPanel;
@@ -37,7 +36,7 @@ public class InventoryForm extends JFrame implements GUIMethod {
 	private JMenuItem printReport, printLog,backup,restore;
 	private CustomButton btnBackup;
 	
-	public InventoryForm() {
+	public MainView() {
 		
 	
 		init();
@@ -48,8 +47,7 @@ public class InventoryForm extends JFrame implements GUIMethod {
 	}
 	
 	public void init() {
-		
-		
+			
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setPreferredSize(new Dimension(850,500));
 		Image icon = Toolkit.getDefaultToolkit().getImage(getClass().getResource("/icons/office-supplies.ico"));
@@ -146,8 +144,8 @@ public class InventoryForm extends JFrame implements GUIMethod {
 		tablePanel.getScrollPane().setPreferredSize(new Dimension(0, 0));
 		tablePanel.getTable().setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 		
-		tableModel=new DefaultTableModel(new Object[][] {},new String[] {"No",
-				"Item", "Unit", "Quantity Purchased", "Quantity Consumed", "Remaining Quantity"
+		tableModel=new DefaultTableModel(new Object[][] {},new String[] {"Supply No.",
+				"Supply","Description", "Unit", "Quantity", "Consumed"
 		}) {
 			
 			/**
@@ -156,13 +154,7 @@ public class InventoryForm extends JFrame implements GUIMethod {
 			  @Override
 	            public Class<?> getColumnClass(int colIndex) {
 				  switch(colIndex) {
-			        case 0:
-			        	return Integer.class;
-			        case 3:
-			        	return Integer.class;	
-			        case 4:
-			        	return Integer.class;
-			        case 5:
+			        case 0,4,5:
 			        	return Integer.class;
 			        default:
 			        	return super.getClass();
@@ -181,7 +173,8 @@ public class InventoryForm extends JFrame implements GUIMethod {
 		
 		tablePanel.getTable().setModel(tableModel);
 		tablePanel.getTable().getColumnModel().getColumn(0).setPreferredWidth(50);	
-		tablePanel.getTable().getColumnModel().getColumn(1).setPreferredWidth(300);	
+		tablePanel.getTable().getColumnModel().getColumn(1).setPreferredWidth(100);	
+		tablePanel.getTable().getColumnModel().getColumn(2).setPreferredWidth(200);	
 		tablePanel.getTable().setRowSorter(new TableRowSorter<TableModel>(tablePanel.getTable().getModel()));
 		
 		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
