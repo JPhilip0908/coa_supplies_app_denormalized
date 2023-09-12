@@ -1,4 +1,4 @@
-package model.interfaces;
+package query;
 
 public class UnitQuery {
 

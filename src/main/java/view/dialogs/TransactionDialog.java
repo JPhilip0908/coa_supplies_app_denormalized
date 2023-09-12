@@ -223,9 +223,6 @@ public class TransactionDialog extends JDialog{
 		return txtSearch;
 	}
 	
-//	public JTextField getTxtSearch() {
-//		return txtSearch;
-//	}
 
 	public FormHeader getHeader() {
 		return header;
@@ -239,18 +236,10 @@ public class TransactionDialog extends JDialog{
 		return btnChoose;
 	}
 
-	
-//	public TransactionTablePanel getTablePanel() {
-//		return tablePanel;
-//	}
 
-
-	
-	
 	public MainView getFrmInventory() {
 		return frmInventory;
 	}
-
 
 	public JTable getTable() {
 		return table;

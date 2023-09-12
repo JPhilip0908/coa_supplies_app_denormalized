@@ -33,6 +33,9 @@ public class ChosenSuppliesDialog extends JDialog{
 	private DragListener drag;
 	private JTextField txtTransID;
 	
+	public ChosenSuppliesDialog() {init();
+	initComponents();}
+	
 	public ChosenSuppliesDialog(TransactionDialog dlgTransaction) {
 		
 		this.dlgTransaction=dlgTransaction;
@@ -41,7 +44,9 @@ public class ChosenSuppliesDialog extends JDialog{
 		initComponents();
 	}
 
-	
+	public static void main(String[] args) {
+		new ChosenSuppliesDialog().setVisible(true);
+	}
 
 
 	public void init() {

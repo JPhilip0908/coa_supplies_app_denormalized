@@ -10,8 +10,9 @@ import connection.DBConnection;
 import model.Supply;
 import model.Transaction;
 import model.TransactionType;
-import model.interfaces.SupplyQuery;
+import query.SupplyQuery;
 import view.MainView;
+import view.dialogs.TransactionDialog;
 
 public class SupplyController {
 
@@ -25,17 +26,13 @@ public class SupplyController {
 	private TransactionType transactionType;
 
 
-	public SupplyController(DBConnection connection,MainView mainView) {
+	public SupplyController(DBConnection connection) {
 		this.connection=connection;
-		this.mainView=mainView;
-
-
-
 	}
 
-	public void displaySupplies() {
+	public void viewSupply(MainView mainView) {
 		try {
-			preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.VIEW_SUPPLIES);
+			preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.VIEW_SUPPLIES_AND_CONSUMED);
 			result=preparedStatement.executeQuery();
 
 
@@ -56,6 +53,28 @@ public class SupplyController {
 		}catch(SQLException | NullPointerException ex) {
 			JOptionPane.showMessageDialog(mainView,ex.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
 		}
+	}
+	
+	public void viewSupply(TransactionDialog transactionDialog) {
+		try {
+			preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.VIEW_SUPPLIES);
+			
+			transactionDialog.getTableModel().setRowCount(0);
+			
+			while(result.next()) {
+				transactionDialog.getTableModel().addColumn(new Object[]{false,
+						result.getInt("supply_id"),
+						result.getString("name"),
+						result.getString("description"),
+						result.getString("unit"),
+						result.getInt("quantity"),
+
+				});
+			}
+		} catch (SQLException ex) {
+			JOptionPane.showMessageDialog(transactionDialog,ex.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		
 	}
 }
 
