@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 public class Supply {
 	
 	private int supplyId;
-	private int name;
+	private String name;
 	private int unit;
 	private String description;
 	private int quantity;
