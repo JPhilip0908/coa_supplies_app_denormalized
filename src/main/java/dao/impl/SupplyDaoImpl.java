@@ -19,7 +19,7 @@ import utils.SupplyConverter;
 public class SupplyDaoImpl implements SupplyDao {
 	
 	private DBConnection connection;
-	private ResultSet result;
+	
 	
 	public SupplyDaoImpl(DBConnection connection) {
 		this.connection=connection;
@@ -33,7 +33,7 @@ public class SupplyDaoImpl implements SupplyDao {
 		Unit unit =new Unit();
 		
 		try (PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.VIEW_SUPPLIES);){
-			result=preparedStatement.executeQuery();
+			ResultSet result=preparedStatement.executeQuery();
 			
 			while(result.next()) {
 				supply.setSupplyId(result.getInt("supply_id"));
@@ -53,9 +53,9 @@ public class SupplyDaoImpl implements SupplyDao {
 	@Override
 	public Supply findById(int id) {
 		Supply supply=new Supply();
-		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.SEARCH_SUPPLIES_BY_ID);){
+		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.SEARCH_SUPPLY);){
 			preparedStatement.setInt(1, id);
-			result=preparedStatement.executeQuery();
+			ResultSet result=preparedStatement.executeQuery();
 			
 			if(result.next()) {
 				

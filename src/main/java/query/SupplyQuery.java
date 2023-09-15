@@ -9,10 +9,10 @@ public interface SupplyQuery {
 			+ "unit.unit, "
 			+ "quantity, "
 			+ "(SELECT SUM(quantity) FROM transaction WHERE transaction.supply= supply.supply_id AND transaction.transaction_type=2) AS consumed "
-			+ "FROM supply LEFT JOIN unit ON supply.unit=unit.unit";
+			+ "FROM supply LEFT JOIN unit ON supply.unit=unit.id";
 
 	
-	String SEARCH_SUPPLIES_BY_ID="SELECT supply_id,name, "
+	String SEARCH_SUPPLY="SELECT supply_id,name, "
 			+ "description, "
 			+ "unit.unit,"
 			+ "quantity FROM supply  "
