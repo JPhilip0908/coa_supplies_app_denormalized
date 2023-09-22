@@ -34,4 +34,5 @@ public interface TransactionQuery {
 			+ "LEFT JOIN entity ON transaction.entity = entity.id "
 			+ "LEFT JOIN transaction_type ON transaction.transaction_type=transaction_type.type_id"
 			+ "WHERE transaction_id=?";
+	
 }

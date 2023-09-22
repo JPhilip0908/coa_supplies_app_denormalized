@@ -11,9 +11,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class TransactionDTO {
 	private int transactionId;
-	private int supply;
+	private String name;
 	private LocalDate transactionDate;
-	private int entity;
+	private String entity;
 	private int quantity;
-	private int transactionType;
+	private String transactionType;
 }

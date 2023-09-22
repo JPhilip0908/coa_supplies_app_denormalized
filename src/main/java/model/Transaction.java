@@ -14,7 +14,7 @@ public class Transaction {
 	private int transactionId;
 	private int supply;
 	private LocalDate transactionDate;
-	private String personInvolved;
+	private int entity;
 	private int quantity;
 	private int transactionType;
 	

@@ -14,15 +14,6 @@ public class Supply {
 	private String description;
 	private int unit;
 	private int quantity;
-	
-	public Supply(String name, String description, int unit, int quantity) {
-		super();
-		this.name = name;
-		this.description = description;
-		this.unit = unit;
-		this.quantity = quantity;
-	}
-	
-	
+
 	
 }

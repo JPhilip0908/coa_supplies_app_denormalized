@@ -1,0 +1,120 @@
+package dao.impl;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.swing.JOptionPane;
+
+import connection.DBConnection;
+import dao.UnitDao;
+import lombok.RequiredArgsConstructor;
+import model.Unit;
+import query.SupplyQuery;
+import query.UnitQuery;
+
+@RequiredArgsConstructor
+public class UnitDaoImpl implements UnitDao {
+
+	private final DBConnection connection;
+	
+	@Override
+	public List<Unit> findAll() {
+		connection.connect();
+		List<Unit> units=new ArrayList<>();
+		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNITS)){
+			ResultSet result=preparedStatement.executeQuery();
+				while(result.next()) {
+					units.add(new Unit(result.getInt("unit_id"),result.getString("unit")));
+				}
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		return units;
+	}
+
+	@Override
+	public Unit findById(int id) {
+		Unit unit=new Unit();
+		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNIT)){
+			preparedStatement.setInt(1, id);
+			ResultSet result=preparedStatement.executeQuery();
+			
+			if(result.next()) {
+				unit.setUnit(result.getString("unit"));
+			}else {
+				JOptionPane.showMessageDialog(null, "Unit with this id(" + id +") not found", "Not Found",JOptionPane.ERROR_MESSAGE);
+			}
+			
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		return unit;
+	}
+
+	@Override
+	public void save(Unit unit) {
+		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.CREATE_UNIT)){
+			preparedStatement.setString(1,unit.getUnit());
+
+			int affectedRows=preparedStatement.executeUpdate();
+
+			if(affectedRows>0) {
+				ResultSet generatedKeys=preparedStatement.getGeneratedKeys();
+
+				if(generatedKeys.next()) {
+					int unitId=generatedKeys.getInt(1);
+					JOptionPane.showMessageDialog(null,"Unit ID: " + unitId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
+				}
+
+			}else {
+				JOptionPane.showMessageDialog(null,"There might be an issue regarding creating new unit.","Error",JOptionPane.ERROR_MESSAGE);
+			}
+
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+
+	}
+
+	@Override
+	public void update(Unit unit) {
+		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.UPDATE_UNIT)){
+			preparedStatement.setString(1, unit.getUnit());
+			preparedStatement.setInt(2, unit.getUnitId());
+			
+			
+			int affectedRows=preparedStatement.executeUpdate();
+			
+			if(affectedRows>0) {
+				JOptionPane.showMessageDialog(null, "Unit ID: " + unit.getUnitId() + " has been updated.","Success",JOptionPane.INFORMATION_MESSAGE);
+			}else {
+				JOptionPane.showMessageDialog(null,"There might be an issue regarding updating the unit.","Error",JOptionPane.ERROR_MESSAGE);
+			}
+			
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		
+	}
+
+	@Override
+	public void delete(int id) {
+		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.DELETE_UNIT)){
+			preparedStatement.setInt(1, id);
+			int affectedRows=preparedStatement.executeUpdate();
+			
+			if(affectedRows>0) {
+				JOptionPane.showMessageDialog(null, "Unit ID: " + id + " has been deleted.","Success",JOptionPane.INFORMATION_MESSAGE);
+			}else {
+				JOptionPane.showMessageDialog(null,"There might be an issue regarding deleting an existing unit.","Error",JOptionPane.ERROR_MESSAGE);
+			}
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		
+	}
+
+}

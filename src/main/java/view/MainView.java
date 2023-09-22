@@ -2,10 +2,8 @@ package view;
 
 import java.awt.Dimension;
 import java.awt.Font;
-import java.awt.Image;
 import java.awt.Toolkit;
 
-import javax.swing.ImageIcon;
 import javax.swing.JFrame;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
@@ -17,6 +15,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
+import connection.DBConnection;
+import controller.MainViewController;
 import net.miginfocom.swing.MigLayout;
 import view.buttons.CustomButton;
 import view.components.panels.TablePanel;
@@ -35,14 +35,13 @@ public class MainView extends JFrame {
 	private JPopupMenu popUp,popBackup;
 	private JMenuItem printReport, printLog,backup,restore;
 	private CustomButton btnBackup;
+	private CustomButton btnHistory;
+
 	
 	public MainView() {
-		
-	
 		init();
 		initComponents();
-		
-		
+			
 	
 	}
 	
@@ -50,17 +49,12 @@ public class MainView extends JFrame {
 			
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setPreferredSize(new Dimension(850,500));
-		Image icon = Toolkit.getDefaultToolkit().getImage(getClass().getResource("/icons/office-supplies.ico"));
-		setIconImage(icon);
+		setIconImage(Toolkit.getDefaultToolkit().getImage(MainView.class.getResource("/icons/office-supplies.png")));
 		pack(); 
 		setLocationRelativeTo(null);
 		
 		
-		
-		
 	}
-	
-
 	
 	public void initComponents() {
 		
@@ -76,7 +70,7 @@ public class MainView extends JFrame {
 		
 		
 		buttonPanel = new JPanel();
-		buttonPanel.setLayout(new MigLayout("", "[grow,left][grow,left][grow]50[grow][grow,right]20[grow,right]20[grow,right]20[right]", "[40]"));
+		buttonPanel.setLayout(new MigLayout("inset 10", "[grow][grow]30[grow][grow][grow]50[grow][grow][grow]", "[40]"));
 		
 		btnAdd=new CustomButton();
 		btnAdd.setFont(new Font("Verdana", Font.PLAIN, 12));
@@ -88,10 +82,27 @@ public class MainView extends JFrame {
 		btnRequest.setText("Request Supply");
 		buttonPanel.add(btnRequest,"cell 1 0,width 100%,alignx left,height 60%");
 		
+		btnNewItem=new CustomButton();
+		btnNewItem.setFont(new Font("Verdana", Font.PLAIN, 12));
+		btnNewItem.setText("New Item");
+		buttonPanel.add(btnNewItem,"cell 2 0,width 100%,alignx right,height 60%");
+		
+		btnUpdate = new CustomButton();
+		btnUpdate.setEnabled(false);
+		btnUpdate.setText("Update");
+		btnUpdate.setFont(new Font("Verdana", Font.PLAIN, 12));
+		buttonPanel.add(btnUpdate,"cell 3 0,width 100%,alignx right,height 60%");
+		
+		btnDelete = new CustomButton();
+		btnDelete.setEnabled(false);
+		btnDelete.setText("Delete");
+		btnDelete.setFont(new Font("Verdana", Font.PLAIN, 12));
+		buttonPanel.add(btnDelete,"cell 4 0,width 100%,alignx right,height 60%");
+		
 		btnBackup = new CustomButton();
 		btnBackup.setText("Backup & Restore");
 		btnBackup.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnBackup, "cell 2 0,width 100%,alignx left,height 60%");
+		buttonPanel.add(btnBackup, "cell 5 0,width 100%,alignx left,height 60%");
 		
 		popBackup=new JPopupMenu();
 		
@@ -119,24 +130,14 @@ public class MainView extends JFrame {
 		
 		
 		
-		buttonPanel.add(btnPrint,"cell 3 0,width 100%,alignx right,height 60%");
+		buttonPanel.add(btnPrint,"cell 6 0,width 100%,alignx left,height 60%");
 		
-		btnNewItem=new CustomButton();
-		btnNewItem.setFont(new Font("Verdana", Font.PLAIN, 12));
-		btnNewItem.setText("New Item");
-		buttonPanel.add(btnNewItem,"cell 4 0,width 100%,alignx right,height 60%");
+		btnHistory = new CustomButton();
+		btnHistory.setText("History");
+		btnHistory.setFont(new Font("Verdana", Font.PLAIN, 12));
+		buttonPanel.add(btnHistory, "cell 7 0,width 100%,alignx left,height 60%");
 		
-		btnUpdate = new CustomButton();
-		btnUpdate.setEnabled(false);
-		btnUpdate.setText("Update");
-		btnUpdate.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnUpdate,"cell 5 0,width 100%,alignx right,height 60%");
 		
-		btnDelete = new CustomButton();
-		btnDelete.setEnabled(false);
-		btnDelete.setText("Delete");
-		btnDelete.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnDelete,"cell 6 0,width 100%,alignx right,height 60%");
 		
 		panel.add(buttonPanel, "cell 0 0,growx,height 10%, width 100%");
 		
@@ -170,6 +171,8 @@ public class MainView extends JFrame {
 				return editable[col];
 			}
 		};
+		
+		
 		
 		tablePanel.getTable().setModel(tableModel);
 		tablePanel.getTable().getColumnModel().getColumn(0).setPreferredWidth(50);	

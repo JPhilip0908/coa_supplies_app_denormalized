@@ -11,19 +11,17 @@ import javax.swing.JOptionPane;
 import connection.DBConnection;
 import dao.SupplyDao;
 import dto.SupplyDTO;
+import lombok.RequiredArgsConstructor;
 import model.Supply;
 import model.Unit;
 import query.SupplyQuery;
 import utils.SupplyConverter;
 
+@RequiredArgsConstructor
 public class SupplyDaoImpl implements SupplyDao {
 	
-	private DBConnection connection;
+	private final DBConnection connection;
 	
-	
-	public SupplyDaoImpl(DBConnection connection) {
-		this.connection=connection;
-	}
 
 	@Override
 	public List<SupplyDTO> findAll() {
@@ -42,7 +40,6 @@ public class SupplyDaoImpl implements SupplyDao {
 				unit.setUnit(result.getString("unit"));				
 				supply.setQuantity(result.getInt("quantity"));
 				supplies.add(SupplyConverter.toDTO(supply, unit, result.getInt("consumed")));
-				connection.getSQLConnection().close();
 			}
 		}catch(SQLException ex) {
 			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
@@ -58,22 +55,18 @@ public class SupplyDaoImpl implements SupplyDao {
 			ResultSet result=preparedStatement.executeQuery();
 			
 			if(result.next()) {
-				
-				supply.setSupplyId(id);
 				supply.setName(result.getString("name"));
-				supply.setDescription(null);
+				supply.setDescription(result.getString("description"));
 				supply.setUnit(result.getInt("unit"));
 				supply.setQuantity(result.getInt("quantity"));
 				
-				return supply;
-				
 			}else {
-				JOptionPane.showMessageDialog(null, "Supply with this id(" + id +") not found", "Error",JOptionPane.ERROR_MESSAGE);
+				JOptionPane.showMessageDialog(null, "Supply with this id(" + id +") not found", "Not Found",JOptionPane.ERROR_MESSAGE);
 			}
 		}catch(SQLException ex) {
 			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
 		}
-		return null;
+		return supply;
 	}
 
 	@Override

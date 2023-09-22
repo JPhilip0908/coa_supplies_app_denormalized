@@ -14,7 +14,7 @@ import view.datechooser.DateChooser;
 import view.functions.DragListener;
 
 
-public class ChosenSuppliesDialog extends JDialog{
+public class SupplyTransactionDialog extends JDialog{
 	
 	/**
 	 * 
@@ -24,7 +24,7 @@ public class ChosenSuppliesDialog extends JDialog{
 	private JPanel panel, infoPanel, buttonPanel;
 	private MigLayout layout;
 	private FormHeader header;
-	private TransactionDialog dlgTransaction;
+	private StockControlDialog dlgTransaction;
 	private DefaultTableModel tableModel;
 	private CustomButton btnAdd;
 	private SuppliesTablePanel tablePanel;
@@ -33,10 +33,10 @@ public class ChosenSuppliesDialog extends JDialog{
 	private DragListener drag;
 	private JTextField txtTransID;
 	
-	public ChosenSuppliesDialog() {init();
+	public SupplyTransactionDialog() {init();
 	initComponents();}
 	
-	public ChosenSuppliesDialog(TransactionDialog dlgTransaction) {
+	public SupplyTransactionDialog(StockControlDialog dlgTransaction) {
 		
 		this.dlgTransaction=dlgTransaction;
 		
@@ -45,7 +45,7 @@ public class ChosenSuppliesDialog extends JDialog{
 	}
 
 	public static void main(String[] args) {
-		new ChosenSuppliesDialog().setVisible(true);
+		new SupplyTransactionDialog().setVisible(true);
 	}
 
 
@@ -226,7 +226,7 @@ public class ChosenSuppliesDialog extends JDialog{
 	}
 
 
-	public TransactionDialog getDlgTransaction() {
+	public StockControlDialog getDlgTransaction() {
 		return dlgTransaction;
 	}
 

@@ -10,8 +10,8 @@ import lombok.NoArgsConstructor;
 public class SupplyDTO {
 	private int supplyId;
 	private String name;
-	private String unit;
 	private String description;
+	private String unit;
 	private int consumed;
 	private int quantity;
 

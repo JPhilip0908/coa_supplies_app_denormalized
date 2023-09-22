@@ -15,7 +15,7 @@ import view.functions.DragListener;
 import java.awt.*;
 import javax.swing.border.EmptyBorder;
 
-public class InventoryInputDialog extends JDialog{
+public class SupplyEntryDialog extends JDialog{
 	
 	private MigLayout layout;
 	private JPanel panel;
@@ -30,7 +30,7 @@ public class InventoryInputDialog extends JDialog{
 	private String action;
 	private DragListener drag;
 	
-	public InventoryInputDialog(MainView frmInventory) {
+	public SupplyEntryDialog(MainView frmInventory) {
 		this.frmInventory=frmInventory;
 		this.tableModel=frmInventory.getTableModel();
 		
