@@ -93,7 +93,7 @@ public class TransactionDaoImpl implements TransactionDao{
 
 				if(generatedKeys.next()) {
 					int transId=generatedKeys.getInt(1);
-					JOptionPane.showMessageDialog(null,"Transaction ID: " + transId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
+					JOptionPane.showMessageDialog(null,"Transaction ID " + transId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
 				}
 
 

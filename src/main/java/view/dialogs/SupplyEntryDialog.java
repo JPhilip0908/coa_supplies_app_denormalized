@@ -21,18 +21,18 @@ public class SupplyEntryDialog extends JDialog{
 	private JPanel panel;
 	private JPanel inputPanel, buttonPanel;
 	private FormHeader header;
-	private JTextField txtID, txtItem, txtRemaining, txtAdded, txtConsumed;
+	private JTextField txtID, txtName, txtQuantity;
 	private CustomComboBox<String> cbxUnit;
 	private DefaultComboBoxModel<String> cbxMUnit;
 	private CustomButton btnSave;
-	private MainView frmInventory;
+	private MainView mainView;
 	private DefaultTableModel tableModel;
-	private String action;
 	private DragListener drag;
+	private JTextField txtDescription;
 	
-	public SupplyEntryDialog(MainView frmInventory) {
-		this.frmInventory=frmInventory;
-		this.tableModel=frmInventory.getTableModel();
+	public SupplyEntryDialog(MainView mainView) {
+		super(mainView,true);
+		this.tableModel=mainView.getTableModel();
 		
 		init();
 		initComponents();
@@ -46,7 +46,7 @@ public class SupplyEntryDialog extends JDialog{
 		addMouseListener(drag);
 		addMouseMotionListener(drag);
 		setModal(true);
-		setSize(340,450);
+		setSize(340,370);
 		setUndecorated(true);
 		setLocationRelativeTo(null);
 		getContentPane().setLayout(new BoxLayout(getContentPane(), BoxLayout.X_AXIS));
@@ -71,7 +71,7 @@ public class SupplyEntryDialog extends JDialog{
 		
 		inputPanel = new JPanel();
 		inputPanel.setOpaque(false);
-		inputPanel.setLayout(new MigLayout("fillx", "[330,grow]", "[][][][][][]"));
+		inputPanel.setLayout(new MigLayout("fillx", "[330,grow]", "[][][][][]"));
 		
 		txtID = new JTextField();
 		txtID.setHorizontalAlignment(SwingConstants.CENTER);
@@ -79,23 +79,33 @@ public class SupplyEntryDialog extends JDialog{
 		txtID.setFocusable(false);
 		txtID.setOpaque(false);
 		txtID.setEditable(false);
-		txtID.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Item No", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
+		txtID.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, new Color(128, 0, 0)), "Supply ID", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
 		txtID.setFont(new Font("Verdana", Font.PLAIN, 16));
 		inputPanel.add(txtID, "cell 0 0,growx,aligny center");
 		
 		
-		txtItem = new JTextField();
-		txtItem.setPreferredSize(new Dimension(150,50));
-		txtItem.setOpaque(false);
-		txtItem.setColumns(10);
-		txtItem.setFocusable(true);
-		txtItem.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Item", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
-		txtItem.setFont(new Font("Verdana", Font.PLAIN, 16));
-		inputPanel.add(txtItem, "cell 0 1,growx,aligny center");
+		txtName = new JTextField();
+		txtName.setPreferredSize(new Dimension(150,50));
+		txtName.setOpaque(false);
+		txtName.setColumns(10);
+		txtName.setFocusable(true);
+		txtName.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0,new Color(128, 0, 0)), "Name", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
+		txtName.setFont(new Font("Verdana", Font.PLAIN, 16));
+		inputPanel.add(txtName, "cell 0 1,growx,aligny center");
 		
 		
 	
 		cbxMUnit=new DefaultComboBoxModel<>();
+		
+		txtDescription = new JTextField();
+		txtDescription.setPreferredSize(new Dimension(150, 50));
+		txtDescription.setOpaque(false);
+		txtDescription.setFont(new Font("Verdana", Font.PLAIN, 16));
+		txtDescription.setColumns(10);
+		txtDescription.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, new Color(128, 0, 0)), "Description", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
+		inputPanel.add(txtDescription, "cell 0 2,growx");
+		
+		
 		cbxUnit=new CustomComboBox<>();
 		cbxUnit.setOpaque(false);
 		cbxUnit.setPreferredSize(new Dimension(150,50));
@@ -103,39 +113,19 @@ public class SupplyEntryDialog extends JDialog{
 		cbxUnit.setLabeText("Unit");
 
 		
-		inputPanel.add(cbxUnit, "cell 0 2,grow");
-		
-		txtAdded = new JTextField();
-		txtAdded.setPreferredSize(new Dimension(150, 50));
-		txtAdded.setOpaque(false);
-		txtAdded.setHorizontalAlignment(SwingConstants.CENTER);
-		txtAdded.setFont(new Font("Verdana", Font.PLAIN, 16));
-		txtAdded.setColumns(10);
-		txtAdded.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Quantity Added", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
-		txtAdded.addKeyListener(new DigitOnlyFormat());
-		inputPanel.add(txtAdded, "cell 0 3,growx");
-		
-		txtConsumed = new JTextField();
-		txtConsumed.setPreferredSize(new Dimension(150, 50));
-		txtConsumed.setOpaque(false);
-		txtConsumed.setHorizontalAlignment(SwingConstants.CENTER);
-		txtConsumed.setFont(new Font("Verdana", Font.PLAIN, 16));
-		txtConsumed.setColumns(10);
-		txtConsumed.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Quantity Consumed", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
-		txtConsumed.addKeyListener(new DigitOnlyFormat());
-		inputPanel.add(txtConsumed, "cell 0 4,growx");
-		
-		txtRemaining = new JTextField();
-		txtRemaining.setPreferredSize(new Dimension(150, 50));
-		txtRemaining.setOpaque(false);
-		txtRemaining.setHorizontalAlignment(SwingConstants.CENTER);
-		txtRemaining.setFont(new Font("Verdana", Font.PLAIN, 16));
-		txtRemaining.setColumns(10);
-		txtRemaining.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Remaining Quantity", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
-		txtRemaining.addKeyListener(new DigitOnlyFormat());
-		inputPanel.add(txtRemaining, "cell 0 5,growx");
+		inputPanel.add(cbxUnit, "cell 0 3,grow");
 		
 		panel.add(inputPanel, "cell 0 1");
+		
+		txtQuantity = new JTextField();
+		txtQuantity.setPreferredSize(new Dimension(150, 50));
+		txtQuantity.setOpaque(false);
+		txtQuantity.setHorizontalAlignment(SwingConstants.CENTER);
+		txtQuantity.setFont(new Font("Verdana", Font.PLAIN, 16));
+		txtQuantity.setColumns(10);
+		txtQuantity.setBorder(new TitledBorder(new MatteBorder(0, 0, 1, 0, (Color) new Color(128, 0, 0)), "Quantity", TitledBorder.LEADING, TitledBorder.TOP, new Font("Verdana",Font.PLAIN,12), new Color(0, 80, 181)));
+		txtQuantity.addKeyListener(new DigitOnlyFormat());
+		inputPanel.add(txtQuantity, "cell 0 4,growx");
 		
 		buttonPanel = new JPanel();
 		buttonPanel.setOpaque(false);
@@ -150,9 +140,8 @@ public class SupplyEntryDialog extends JDialog{
 	}
 
 
-	public FormHeader getHeader() {
-		return header;
-	}
+
+
 
 
 	public JTextField getTxtID() {
@@ -160,29 +149,29 @@ public class SupplyEntryDialog extends JDialog{
 	}
 
 
-	public JTextField getTxtItem() {
-		return txtItem;
+
+	public JTextField getTxtName() {
+		return txtName;
 	}
 
 
-	public JTextField getTxtRemaining() {
-		return txtRemaining;
+
+	public FormHeader getHeader() {
+		return header;
 	}
 
 
-	public JTextField getTxtAdded() {
-		return txtAdded;
+
+	public JTextField getTxtQuantity() {
+		return txtQuantity;
 	}
 
 
-	public JTextField getTxtConsumed() {
-		return txtConsumed;
-	}
 
-
-	public JComboBox<String> getCbxUnit() {
+	public CustomComboBox<String> getCbxUnit() {
 		return cbxUnit;
 	}
+
 
 
 	public DefaultComboBoxModel<String> getCbxMUnit() {
@@ -190,20 +179,23 @@ public class SupplyEntryDialog extends JDialog{
 	}
 
 
+
 	public CustomButton getBtnSave() {
 		return btnSave;
 	}
 
 
+
 	public DefaultTableModel getTableModel() {
 		return tableModel;
 	}
-	
-	public void setAction(String action) {
-		this.action=action;
+
+
+
+	public JTextField getTxtDescription() {
+		return txtDescription;
 	}
+
+
 	
-	public String getAction() {
-		return action;
-	}
 }

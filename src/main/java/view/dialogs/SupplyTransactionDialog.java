@@ -24,7 +24,7 @@ public class SupplyTransactionDialog extends JDialog{
 	private JPanel panel, infoPanel, buttonPanel;
 	private MigLayout layout;
 	private FormHeader header;
-	private StockControlDialog dlgTransaction;
+	private SupplyControlDialog dlgTransaction;
 	private DefaultTableModel tableModel;
 	private CustomButton btnAdd;
 	private SuppliesTablePanel tablePanel;
@@ -36,7 +36,7 @@ public class SupplyTransactionDialog extends JDialog{
 	public SupplyTransactionDialog() {init();
 	initComponents();}
 	
-	public SupplyTransactionDialog(StockControlDialog dlgTransaction) {
+	public SupplyTransactionDialog(SupplyControlDialog dlgTransaction) {
 		
 		this.dlgTransaction=dlgTransaction;
 		
@@ -226,7 +226,7 @@ public class SupplyTransactionDialog extends JDialog{
 	}
 
 
-	public StockControlDialog getDlgTransaction() {
+	public SupplyControlDialog getDlgTransaction() {
 		return dlgTransaction;
 	}
 

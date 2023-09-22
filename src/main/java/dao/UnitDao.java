@@ -14,4 +14,8 @@ public interface UnitDao {
 	void update(Unit unit);
 	
 	void delete(int id);
+	
+	int findId(String unit);
+	
+	int getLastRowId();
 }

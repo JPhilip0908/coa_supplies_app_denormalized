@@ -29,4 +29,8 @@ public interface SupplyQuery {
 			+ " WHERE supply_id=?";
 	
 	String DELETE_SUPPLY="DELETE FROM supply WHERE supply_id=?";
+	
+	String GET_LAST_ROW_ID="SELECT supply_id FROM supply WHERE supply_id=(select max(supply_id) from supply)";
+	
+	
 }

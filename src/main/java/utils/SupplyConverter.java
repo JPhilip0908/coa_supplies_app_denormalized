@@ -11,8 +11,8 @@ public class SupplyConverter {
 		return new SupplyDTO(
 				supply.getSupplyId(),
 				supply.getName(),
-				unit.getUnit(),
 				supply.getDescription(),
+				unit.getUnit(),
 				supply.getQuantity());
 	}
 	
@@ -20,8 +20,8 @@ public class SupplyConverter {
 		return new SupplyDTO(
 				supply.getSupplyId(),
 				supply.getName(),
-				unit.getUnit(),
 				supply.getDescription(),
+				unit.getUnit(),
 				supply.getQuantity(),
 				consumed);
 	}

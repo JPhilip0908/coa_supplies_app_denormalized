@@ -4,7 +4,9 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.JOptionPane;
 
@@ -37,6 +39,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public Unit findById(int id) {
+		connection.connect();
 		Unit unit=new Unit();
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNIT)){
 			preparedStatement.setInt(1, id);
@@ -56,7 +59,8 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void save(Unit unit) {
-		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.CREATE_UNIT)){
+		connection.connect();
+		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.CREATE_UNIT,PreparedStatement.RETURN_GENERATED_KEYS)){
 			preparedStatement.setString(1,unit.getUnit());
 
 			int affectedRows=preparedStatement.executeUpdate();
@@ -66,7 +70,7 @@ public class UnitDaoImpl implements UnitDao {
 
 				if(generatedKeys.next()) {
 					int unitId=generatedKeys.getInt(1);
-					JOptionPane.showMessageDialog(null,"Unit ID: " + unitId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
+					JOptionPane.showMessageDialog(null,"Unit ID " + unitId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
 				}
 
 			}else {
@@ -81,6 +85,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void update(Unit unit) {
+		connection.connect();
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.UPDATE_UNIT)){
 			preparedStatement.setString(1, unit.getUnit());
 			preparedStatement.setInt(2, unit.getUnitId());
@@ -102,6 +107,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void delete(int id) {
+		connection.connect();
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.DELETE_UNIT)){
 			preparedStatement.setInt(1, id);
 			int affectedRows=preparedStatement.executeUpdate();
@@ -115,6 +121,40 @@ public class UnitDaoImpl implements UnitDao {
 			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
 		}
 		
+	}
+
+	@Override
+	public int findId(String unit) {
+		connection.connect();
+		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNIT_ID)){
+			preparedStatement.setString(1, unit);
+			ResultSet result=preparedStatement.executeQuery();
+			
+			if(result.next()) {
+				return result.getInt("unit_id");
+			}else {
+				JOptionPane.showMessageDialog(null, unit + " does not exists to the database", "Error",JOptionPane.ERROR_MESSAGE);
+			}
+			
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		return -1;
+	}
+
+	@Override
+	public int getLastRowId() {
+		connection.connect();
+		int lastId=0;
+		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.GET_LAST_ROW_ID)){
+			ResultSet result=preparedStatement.executeQuery();
+			if(result.next()) {
+				lastId = result.getInt("unit_id");
+			}
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		return lastId;
 	}
 
 }

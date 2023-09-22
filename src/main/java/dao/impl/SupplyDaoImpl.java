@@ -49,6 +49,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public Supply findById(int id) {
+		connection.connect();
 		Supply supply=new Supply();
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.SEARCH_SUPPLY);){
 			preparedStatement.setInt(1, id);
@@ -85,7 +86,7 @@ public class SupplyDaoImpl implements SupplyDao {
 				
 				if(generatedKeys.next()) {
 					int supplyId=generatedKeys.getInt(1);
-					JOptionPane.showMessageDialog(null,"Supply ID: " + supplyId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
+					JOptionPane.showMessageDialog(null,"Supply ID " + supplyId + " has been created.","Success",JOptionPane.INFORMATION_MESSAGE);
 				}
 				
 				
@@ -94,13 +95,15 @@ public class SupplyDaoImpl implements SupplyDao {
 			}
 			
 		}catch(SQLException ex) {
-			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+			ex.printStackTrace();
+			//JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
 		}
 		
 	}
 
 	@Override
 	public void update(Supply supply) {
+		connection.connect();
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.UPDATE_SUPPLY)){
 			preparedStatement.setString(1, supply.getName());
 			preparedStatement.setString(2, supply.getDescription());
@@ -123,6 +126,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public void delete(int id) {
+		connection.connect();
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.DELETE_SUPPLY)){
 			preparedStatement.setInt(1, id);
 			int affectedRows=preparedStatement.executeUpdate();
@@ -135,6 +139,22 @@ public class SupplyDaoImpl implements SupplyDao {
 		}catch(SQLException ex) {
 			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
 		}
+		
+	}
+
+	@Override
+	public int getLastRowId() {
+		connection.connect();
+		int lastId=0;
+		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.GET_LAST_ROW_ID)){
+			ResultSet result=preparedStatement.executeQuery();
+			if(result.next()) {
+				lastId = result.getInt("supply_id");
+			}
+		}catch(SQLException ex) {
+			JOptionPane.showMessageDialog(null, ex,"Error",JOptionPane.ERROR_MESSAGE);
+		}
+		return lastId;
 		
 	}
 

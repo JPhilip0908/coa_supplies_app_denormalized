@@ -18,4 +18,6 @@ public interface SupplyDao {
 	
 	void delete(int id);
 	
+	int getLastRowId();
+	
 }

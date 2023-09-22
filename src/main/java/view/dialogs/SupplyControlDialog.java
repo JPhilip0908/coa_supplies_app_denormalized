@@ -15,7 +15,7 @@ import view.functions.DragListener;
 import view.functions.HintTextField;
 import view.scrollbar.ScrollBarCustom;
 
-public class StockControlDialog extends JDialog{
+public class SupplyControlDialog extends JDialog{
 	
 	/**
 	 * 
@@ -33,11 +33,11 @@ public class StockControlDialog extends JDialog{
 	private JTable table;
 	private DragListener drag;
 	
-	public StockControlDialog() {
+	public SupplyControlDialog() {
 		init();
 		initComponents();
 	}
-	public StockControlDialog( MainView frmInventory) {
+	public SupplyControlDialog( MainView frmInventory) {
 		
 		this.frmInventory=frmInventory;
 		this.inventoryTableModel=frmInventory.getTableModel();
@@ -48,7 +48,7 @@ public class StockControlDialog extends JDialog{
 	}
 	
 	public static void main(String[] args) {
-		new StockControlDialog().setVisible(true);
+		new SupplyControlDialog().setVisible(true);
 	}
 
 	

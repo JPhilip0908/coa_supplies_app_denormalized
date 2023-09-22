@@ -30,11 +30,11 @@ public class MainView extends JFrame {
 	private JPanel panel,buttonPanel;
 	private DefaultTableModel tableModel;
 	private TablePanel tablePanel;
-	private CustomButton btnNewItem, btnDelete, btnUpdate, btnPrint,
-	btnAdd,btnRequest;
-	private JPopupMenu popUp,popBackup;
-	private JMenuItem printReport, printLog,backup,restore;
-	private CustomButton btnBackup;
+	private CustomButton btnNewSupply, btnDelete, btnUpdate, btnPrint,
+	btnSuppliesControl;
+	private JPopupMenu popPrint,popSetting, popStock;
+	private JMenuItem printReport, printLog, addUnit, backup,restore, addStock, requestStock;
+	private CustomButton btnSetting;
 	private CustomButton btnHistory;
 
 	
@@ -70,73 +70,86 @@ public class MainView extends JFrame {
 		
 		
 		buttonPanel = new JPanel();
-		buttonPanel.setLayout(new MigLayout("inset 10", "[grow][grow]30[grow][grow][grow]50[grow][grow][grow]", "[40]"));
+		buttonPanel.setLayout(new MigLayout("inset 10", "[grow][grow][grow][grow]80[grow][grow][grow]", "[40]"));
 		
-		btnAdd=new CustomButton();
-		btnAdd.setFont(new Font("Verdana", Font.PLAIN, 12));
-		btnAdd.setText("Add Supply");
-		buttonPanel.add(btnAdd,"cell 0 0,width 100%,alignx left,height 60%");
+		btnSuppliesControl=new CustomButton();
+		btnSuppliesControl.setFont(new Font("Verdana", Font.PLAIN, 12));
+		btnSuppliesControl.setText("Manage Supplies...");
+		buttonPanel.add(btnSuppliesControl,"cell 0 0,width 100%,alignx left,height 60%");
 		
-		btnRequest=new CustomButton();
-		btnRequest.setFont(new Font("Verdana", Font.PLAIN, 12));
-		btnRequest.setText("Request Supply");
-		buttonPanel.add(btnRequest,"cell 1 0,width 100%,alignx left,height 60%");
+		popStock=new JPopupMenu();
 		
-		btnNewItem=new CustomButton();
-		btnNewItem.setFont(new Font("Verdana", Font.PLAIN, 12));
-		btnNewItem.setText("New Item");
-		buttonPanel.add(btnNewItem,"cell 2 0,width 100%,alignx right,height 60%");
+		addStock=new JMenuItem();
+		addStock.setText("Add Supplies");
+		
+		requestStock=new JMenuItem();
+		requestStock.setText("Request Supplies");
+		
+		popStock.add(addStock);
+		popStock.add(requestStock);
+		
+		
+		btnNewSupply=new CustomButton();
+		btnNewSupply.setFont(new Font("Verdana", Font.PLAIN, 12));
+		btnNewSupply.setText("New Supply");
+		btnNewSupply.setActionCommand("Create");
+		buttonPanel.add(btnNewSupply,"cell 1 0,width 100%,alignx right,height 60%");
 		
 		btnUpdate = new CustomButton();
+		btnUpdate.setToolTipText("Select the supply in the table that you want to update.");
 		btnUpdate.setEnabled(false);
 		btnUpdate.setText("Update");
+		btnUpdate.setActionCommand("Update");
 		btnUpdate.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnUpdate,"cell 3 0,width 100%,alignx right,height 60%");
+		buttonPanel.add(btnUpdate,"cell 2 0,width 100%,alignx right,height 60%");
 		
 		btnDelete = new CustomButton();
+		btnDelete.setToolTipText("Select the supply in the table that you want to delete.");
 		btnDelete.setEnabled(false);
 		btnDelete.setText("Delete");
 		btnDelete.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnDelete,"cell 4 0,width 100%,alignx right,height 60%");
-		
-		btnBackup = new CustomButton();
-		btnBackup.setText("Backup & Restore");
-		btnBackup.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnBackup, "cell 5 0,width 100%,alignx left,height 60%");
-		
-		popBackup=new JPopupMenu();
-		
-		backup=new JMenuItem();
-		backup.setText("Backup Database");
-		
-		restore=new JMenuItem();
-		restore.setText("Restore Database");
-		popBackup.add(backup);
-		popBackup.add(restore);
+		buttonPanel.add(btnDelete,"cell 3 0,width 100%,alignx right,height 60%");
 		
 		btnPrint=new CustomButton();
 		btnPrint.setFont(new Font("Verdana", Font.PLAIN, 12));
 		btnPrint.setText("Print...");
 		
-		popUp=new JPopupMenu();
+		popPrint=new JPopupMenu();
 		
 		printReport=new JMenuItem();
 		printReport.setText("Print Inventory Report");
 		
 		printLog=new JMenuItem();
 		printLog.setText("Print Inventory Logs");
-		popUp.add(printReport);
-		popUp.add(printLog);
+		popPrint.add(printReport);
+		popPrint.add(printLog);
 		
-		
-		
-		buttonPanel.add(btnPrint,"cell 6 0,width 100%,alignx left,height 60%");
+		buttonPanel.add(btnPrint,"cell 4 0,width 100%,alignx left,height 60%");
 		
 		btnHistory = new CustomButton();
 		btnHistory.setText("History");
 		btnHistory.setFont(new Font("Verdana", Font.PLAIN, 12));
-		buttonPanel.add(btnHistory, "cell 7 0,width 100%,alignx left,height 60%");
+		buttonPanel.add(btnHistory, "cell 5 0,width 100%,alignx left,height 60%");
 		
+		
+		btnSetting = new CustomButton();
+		btnSetting.setText("Settings...");
+		btnSetting.setFont(new Font("Verdana", Font.PLAIN, 12));
+		buttonPanel.add(btnSetting, "cell 7 0,width 100%,alignx left,height 60%");
+		
+		popSetting=new JPopupMenu();
+		
+		addUnit=new JMenuItem();
+		addUnit.setText("Add Unit");
+		
+		backup=new JMenuItem();
+		backup.setText("Backup Database");
+		
+		restore=new JMenuItem();
+		restore.setText("Restore Database");
+		popSetting.add(addUnit);
+		popSetting.add(backup);
+		popSetting.add(restore);
 		
 		
 		panel.add(buttonPanel, "cell 0 0,growx,height 10%, width 100%");
@@ -145,7 +158,7 @@ public class MainView extends JFrame {
 		tablePanel.getScrollPane().setPreferredSize(new Dimension(0, 0));
 		tablePanel.getTable().setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
 		
-		tableModel=new DefaultTableModel(new Object[][] {},new String[] {"Supply No.",
+		tableModel=new DefaultTableModel(new Object[][] {},new String[] {"ID",
 				"Supply","Description", "Unit", "Quantity", "Consumed"
 		}) {
 			
@@ -204,60 +217,54 @@ public class MainView extends JFrame {
 		panel.add(tablePanel,"cell 0 1,growx, width 100%, height 100%");
 		
 	}
-	
-	
-	public JPopupMenu getPopUp() {
-		return popUp;
+
+	public JPanel getButtonPanel() {
+		return buttonPanel;
 	}
-
-
-	public void setPopUp(JPopupMenu popUp) {
-		this.popUp = popUp;
-	}
-
 
 	public DefaultTableModel getTableModel() {
 		return tableModel;
 	}
-	
 
-	public CustomButton getBtnAdd() {
-		return btnAdd;
+	public CustomButton getBtnNewSupply() {
+		return btnNewSupply;
 	}
- 
-	
-	
-	public CustomButton getBtnNewItem() {
-		return btnNewItem;
-	}
-
-
-	public CustomButton getBtnRequest() {
-		return btnRequest;
-	}
-
 
 	public CustomButton getBtnDelete() {
 		return btnDelete;
 	}
 
-	
-	public TablePanel getTablePanel() {
-		return tablePanel;
-	}
-
-
-
 	public CustomButton getBtnUpdate() {
 		return btnUpdate;
 	}
-
-	
 
 	public CustomButton getBtnPrint() {
 		return btnPrint;
 	}
 
+	public CustomButton getBtnSuppliesControl() {
+		return btnSuppliesControl;
+	}
+
+	public JPopupMenu getPopPrint() {
+		return popPrint;
+	}
+	
+	public JPopupMenu getPopSetting() {
+		return popSetting;
+	}
+
+	public void setPopSetting(JPopupMenu popSetting) {
+		this.popSetting = popSetting;
+	}
+
+	public JMenuItem getAddUnit() {
+		return addUnit;
+	}
+
+	public JPopupMenu getPopStock() {
+		return popStock;
+	}
 
 	public JMenuItem getPrintReport() {
 		return printReport;
@@ -267,25 +274,34 @@ public class MainView extends JFrame {
 		return printLog;
 	}
 
-
-	public JPopupMenu getPopBackup() {
-		return popBackup;
-	}
-
-
 	public JMenuItem getBackup() {
 		return backup;
 	}
-
 
 	public JMenuItem getRestore() {
 		return restore;
 	}
 
+	public JMenuItem getAddStock() {
+		return addStock;
+	}
+
+	public JMenuItem getRequestStock() {
+		return requestStock;
+	}
 
 	public CustomButton getBtnBackup() {
-		return btnBackup;
+		return btnSetting;
 	}
+
+	public CustomButton getBtnHistory() {
+		return btnHistory;
+	}
+
+	public TablePanel getTablePanel() {
+		return tablePanel;
+	}
+	
 	
 	
 	
