@@ -12,7 +12,9 @@ import dao.impl.UnitDaoImpl;
 import dto.SupplyDTO;
 import model.Supply;
 import model.Unit;
+import utils.SupplyConverter;
 import view.MainView;
+import view.dialogs.SupplyControlDialog;
 import view.dialogs.SupplyEntryDialog;
 import view.dialogs.UnitDialog;
 
@@ -25,6 +27,7 @@ public class MainViewController {
 	public MainViewController(MainView mainView, DBConnection connection) {
 		this.mainView=mainView;
 		this.connection=connection;
+		this.connection.connect();
 		
 		
 		this.mainView.getBtnPrint().addMouseListener(new PopPrintListener());
@@ -39,12 +42,19 @@ public class MainViewController {
 		
 		this.mainView.getTablePanel().getTable().addMouseListener(new TablePanelListener());
 		
+		this.mainView.getBtnSuppliesControl().addActionListener(event->showSuppliesControlDialog());
+		
 		viewSupplies();
 		
 		initializeSettingMenu();
 		
 	}
 	
+	private void showSuppliesControlDialog() {
+		SupplyControlDialog supplyControlDialog=new SupplyControlDialog(mainView);
+		SupplyControlDialogController supplyControlDialogController=new SupplyControlDialogController(supplyControlDialog,connection);
+		supplyControlDialog.setVisible(true);
+	}
 	private void viewSupplies() {
 		SupplyDao supplyDao=new SupplyDaoImpl(connection);
 		mainView.getTableModel().setRowCount(0);
@@ -76,8 +86,6 @@ public class MainViewController {
 		
 			SupplyDao supplyDao=new SupplyDaoImpl(connection);
 			supplyEntryDialog.getTxtID().setText(String.valueOf(supplyDao.getLastRowId()+1));
-			System.out.println(supplyDao.getLastRowId()+1);
-			
 			supplyEntryDialog.setVisible(true);
 			
 		}else {
@@ -93,7 +101,7 @@ public class MainViewController {
 	}
 	
 	
-	//will continue here...
+	
 	private SupplyDTO getSupplyFromTable() {
 		int selectedRow=mainView.getTablePanel().getTable().convertRowIndexToModel(mainView.getTablePanel().getTable().getSelectedRow());
 		int idFromSelectedRow=Integer.parseInt(String.valueOf(mainView.getTablePanel().getTable().getValueAt(selectedRow,0)));
@@ -104,7 +112,7 @@ public class MainViewController {
 		UnitDao unitDao=new UnitDaoImpl(connection);
 		Unit unit=unitDao.findById(supply.getUnit());
 		
-		return null;
+		return SupplyConverter.toDTO(supply, unit);
 	}
 	
 	private void initializeSettingMenu() {

@@ -19,7 +19,7 @@ public class CustomTableModel extends DefaultTableModel{
         	return Boolean.class;
         case 1:
         	return Integer.class;	
-        case 4:
+        case 5:
         	return Integer.class;
         default:
         	return super.getClass();

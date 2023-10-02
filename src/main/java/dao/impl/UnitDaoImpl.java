@@ -24,7 +24,7 @@ public class UnitDaoImpl implements UnitDao {
 	
 	@Override
 	public List<Unit> findAll() {
-		connection.connect();
+		
 		List<Unit> units=new ArrayList<>();
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNITS)){
 			ResultSet result=preparedStatement.executeQuery();
@@ -39,7 +39,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public Unit findById(int id) {
-		connection.connect();
+		
 		Unit unit=new Unit();
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNIT)){
 			preparedStatement.setInt(1, id);
@@ -59,7 +59,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void save(Unit unit) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.CREATE_UNIT,PreparedStatement.RETURN_GENERATED_KEYS)){
 			preparedStatement.setString(1,unit.getUnit());
 
@@ -85,7 +85,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void update(Unit unit) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.UPDATE_UNIT)){
 			preparedStatement.setString(1, unit.getUnit());
 			preparedStatement.setInt(2, unit.getUnitId());
@@ -107,7 +107,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public void delete(int id) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.DELETE_UNIT)){
 			preparedStatement.setInt(1, id);
 			int affectedRows=preparedStatement.executeUpdate();
@@ -125,7 +125,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public int findId(String unit) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(UnitQuery.FIND_UNIT_ID)){
 			preparedStatement.setString(1, unit);
 			ResultSet result=preparedStatement.executeQuery();
@@ -144,7 +144,7 @@ public class UnitDaoImpl implements UnitDao {
 
 	@Override
 	public int getLastRowId() {
-		connection.connect();
+		
 		int lastId=0;
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(UnitQuery.GET_LAST_ROW_ID)){
 			ResultSet result=preparedStatement.executeQuery();

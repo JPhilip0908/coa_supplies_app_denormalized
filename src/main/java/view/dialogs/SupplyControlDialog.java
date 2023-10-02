@@ -6,6 +6,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.MatteBorder;
 import javax.swing.table.*;
 import net.miginfocom.swing.MigLayout;
+import utils.TableCellAlignmentHelper;
 import view.MainView;
 import view.buttons.CustomButton;
 import view.components.FormHeader;
@@ -24,31 +25,24 @@ public class SupplyControlDialog extends JDialog{
 	private JPanel panel, buttonPanel,tablePanel,searchPanel;
 	private MigLayout layout;
 	private FormHeader header;
-	private MainView frmInventory;
-	private DefaultTableModel tableModel,inventoryTableModel;
+	private MainView mainView;
+	private DefaultTableModel tableModel;
 	private CustomButton btnChoose;
 	private HintTextField txtSearch;
-	//private JTextField txtSearch;
 	private JScrollPane scrollPane;
 	private JTable table;
 	private DragListener drag;
 	
-	public SupplyControlDialog() {
-		init();
-		initComponents();
-	}
-	public SupplyControlDialog( MainView frmInventory) {
-		
-		this.frmInventory=frmInventory;
-		this.inventoryTableModel=frmInventory.getTableModel();
-		
-		init();
-		initComponents();
-		
-	}
 	
-	public static void main(String[] args) {
-		new SupplyControlDialog().setVisible(true);
+	public SupplyControlDialog( MainView mainView) {
+		
+		
+		super(mainView,true);
+		
+		
+		init();
+		initComponents();
+		
 	}
 
 	
@@ -81,7 +75,6 @@ public class SupplyControlDialog extends JDialog{
 		searchPanel.setLayout(new MigLayout("", "[754.00]", "[]"));
 		
 		txtSearch = new HintTextField("Enter item here....");
-		//txtSearch=new JTextField();
 		txtSearch.setBorder(new MatteBorder(0, 0, 2, 0, (Color) new Color(27, 81, 148)));
 		txtSearch.setHorizontalAlignment(SwingConstants.LEFT);
 		txtSearch.setPreferredSize(new Dimension(100,200));
@@ -102,8 +95,8 @@ public class SupplyControlDialog extends JDialog{
 		scrollH.setOrientation(JScrollBar.HORIZONTAL);
 		scrollPane.setHorizontalScrollBar(scrollH);
 		
-		tableModel=new CustomTableModel(new Object[][] {},new Object [] {"","No",
-				"Item", "Description", "Unit", "Remaining Quantity"});
+		tableModel=new CustomTableModel(new Object[][] {},new Object [] {"","ID",
+				"Supply","Description", "Unit", "Quantity"});
 		tablePanel.setLayout(new BoxLayout(tablePanel, BoxLayout.X_AXIS));
 		
 		table = new JTable(tableModel) {
@@ -131,23 +124,13 @@ public class SupplyControlDialog extends JDialog{
 		
 		table.getColumnModel().getColumn(0).setPreferredWidth(100);	
 		table.getColumnModel().getColumn(1).setPreferredWidth(50);	
-		table.getColumnModel().getColumn(2).setPreferredWidth(150);	
-		table.getColumnModel().getColumn(3).setPreferredWidth(150);	
-		
-		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
-		alignment[0]=new DefaultTableCellRenderer();
-		alignment[0].setHorizontalAlignment(SwingConstants.CENTER);
-	
-		alignment[1]=new DefaultTableCellRenderer();
-		alignment[1].setHorizontalAlignment(SwingConstants.LEFT);
-		
-		alignment[2]=new DefaultTableCellRenderer();
-		alignment[2].setHorizontalAlignment(SwingConstants.RIGHT);
-		
-		table.getColumnModel().getColumn(1).setCellRenderer(alignment[1]);
+		table.getColumnModel().getColumn(2).setPreferredWidth(100);	
+		table.getColumnModel().getColumn(3).setPreferredWidth(200);	
+			
+		table.getColumnModel().getColumn(1).setCellRenderer(TableCellAlignmentHelper.renderCell(SwingConstants.LEFT));
 		for(int i=1;i<table.getColumnCount();i++) {
 			if(i!=2)
-			table.getColumnModel().getColumn(i).setCellRenderer(alignment[0]);
+			table.getColumnModel().getColumn(i).setCellRenderer(TableCellAlignmentHelper.renderCell(SwingConstants.CENTER));
 			else continue;
 			}
 		for(int i=3;i<table.getColumnCount();i++) table.getColumnModel().getColumn(i).setPreferredWidth(150);
@@ -237,18 +220,11 @@ public class SupplyControlDialog extends JDialog{
 	}
 
 
-	public MainView getFrmInventory() {
-		return frmInventory;
-	}
-
 	public JTable getTable() {
 		return table;
 	}
 
 
-	public DefaultTableModel getInventoryTableModel() {
-		return inventoryTableModel;
-	}
 
 
 	

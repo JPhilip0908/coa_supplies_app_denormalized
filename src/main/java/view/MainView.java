@@ -15,9 +15,8 @@ import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
-import connection.DBConnection;
-import controller.MainViewController;
 import net.miginfocom.swing.MigLayout;
+import utils.TableCellAlignmentHelper;
 import view.buttons.CustomButton;
 import view.components.panels.TablePanel;
 
@@ -193,22 +192,12 @@ public class MainView extends JFrame {
 		tablePanel.getTable().getColumnModel().getColumn(2).setPreferredWidth(200);	
 		tablePanel.getTable().setRowSorter(new TableRowSorter<TableModel>(tablePanel.getTable().getModel()));
 		
-		DefaultTableCellRenderer[] alignment=new DefaultTableCellRenderer[3];
-		alignment[0]=new DefaultTableCellRenderer();
-		alignment[0].setHorizontalAlignment(SwingConstants.CENTER);
-	
 		
-		alignment[1]=new DefaultTableCellRenderer();
-		alignment[1].setHorizontalAlignment(SwingConstants.LEFT);
-		
-		alignment[2]=new DefaultTableCellRenderer();
-		alignment[2].setHorizontalAlignment(SwingConstants.RIGHT);
-		
-		tablePanel.getTable().getColumnModel().getColumn(1).setCellRenderer(alignment[1]);
+		tablePanel.getTable().getColumnModel().getColumn(1).setCellRenderer(TableCellAlignmentHelper.renderCell(SwingConstants.LEFT));
 		
 		for(int i=0;i<tablePanel.getTable().getColumnCount();i++) {
 			if(i!=1)
-			tablePanel.getTable().getColumnModel().getColumn(i).setCellRenderer(alignment[0]);
+			tablePanel.getTable().getColumnModel().getColumn(i).setCellRenderer(TableCellAlignmentHelper.renderCell(SwingConstants.CENTER));
 			else continue;
 			}
 		for(int i=3;i<tablePanel.getTable().getColumnCount();i++) tablePanel.getTable().getColumnModel().getColumn(i).setPreferredWidth(150);

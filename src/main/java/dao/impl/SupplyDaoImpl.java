@@ -25,7 +25,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public List<SupplyDTO> findAll() {
-		connection.connect();
+		
 		List<SupplyDTO> supplies=new ArrayList<>();
 		Supply supply = new Supply();
 		Unit unit =new Unit();
@@ -49,7 +49,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public Supply findById(int id) {
-		connection.connect();
+		
 		Supply supply=new Supply();
 		try(PreparedStatement preparedStatement = connection.getSQLConnection().prepareStatement(SupplyQuery.SEARCH_SUPPLY);){
 			preparedStatement.setInt(1, id);
@@ -72,7 +72,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public void save(Supply supply) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.CREATE_SUPPLY,PreparedStatement.RETURN_GENERATED_KEYS)){
 			preparedStatement.setString(1, supply.getName());
 			preparedStatement.setString(2, supply.getDescription());
@@ -103,7 +103,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public void update(Supply supply) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.UPDATE_SUPPLY)){
 			preparedStatement.setString(1, supply.getName());
 			preparedStatement.setString(2, supply.getDescription());
@@ -126,7 +126,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public void delete(int id) {
-		connection.connect();
+		
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.DELETE_SUPPLY)){
 			preparedStatement.setInt(1, id);
 			int affectedRows=preparedStatement.executeUpdate();
@@ -144,7 +144,7 @@ public class SupplyDaoImpl implements SupplyDao {
 
 	@Override
 	public int getLastRowId() {
-		connection.connect();
+		
 		int lastId=0;
 		try(PreparedStatement preparedStatement=connection.getSQLConnection().prepareStatement(SupplyQuery.GET_LAST_ROW_ID)){
 			ResultSet result=preparedStatement.executeQuery();
